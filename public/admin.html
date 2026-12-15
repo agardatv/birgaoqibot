@@ -224,6 +224,7 @@
     const initData = tg?.initData || '';
     let adminKey = localStorage.getItem('birgaoqi_admin_key') || '';
 
+    function escapeHtml(s) { return String(s ?? '').replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
     async function adminApi(url, method = 'GET', body = null) {
       const res = await fetch(url, {
         method,
@@ -252,7 +253,7 @@
         const div = document.createElement('div');
         div.style.cssText = 'display:flex;justify-content:space-between;align-items:center;padding:8px;background:var(--bg);border-radius:10px;';
         div.innerHTML = `
-          <span>🔒 <b>${r.name}</b> <small style="color:var(--muted);">(${r.id})</small></span>
+          <span>🔒 <b>${escapeHtml(r.name)}</b> <small style="color:var(--muted);">(${r.id})</small></span>
           <button class="btn btn-ghost btn-sm" style="color:var(--coral);">O‘chirish</button>
         `;
         div.querySelector('button').onclick = async () => {
@@ -268,7 +269,7 @@
         const div = document.createElement('div');
         div.style.cssText = 'padding:8px;background:var(--bg);border-radius:10px;display:flex;justify-content:space-between;';
         div.innerHTML = `
-          <span><b>${s.first_name}</b> • ${s.study_task || s.room_id}</span>
+          <span><b>${escapeHtml(s.first_name)}</b> • ${escapeHtml(s.study_task || s.room_id)}</span>
           <span class="pill">${s.duration_minutes} daq (+${s.points_earned})</span>
         `;
         sessEl.appendChild(div);
@@ -282,7 +283,7 @@
       data.users.forEach((u) => {
         const tr = document.createElement('tr');
         tr.innerHTML = `
-          <td><b>${u.first_name}</b><br><small style="color:var(--muted);">${u.username ? '@' + u.username : u.telegram_id}</small></td>
+          <td><b>${escapeHtml(u.first_name)}</b><br><small style="color:var(--muted);">${u.username ? '@' + u.username : u.telegram_id}</small></td>
           <td>${u.total_minutes} daq</td>
           <td><b>${u.points}</b></td>
           <td>🔥 ${u.streak_days}</td>

@@ -240,9 +240,14 @@ function verifyTelegramInitData(initData) {
     .join('\n');
 
   const secretKey = crypto.createHmac('sha256', 'WebAppData').update(BOT_TOKEN).digest();
-  const computedHash = crypto.createHmac('sha256', secretKey).update(dataCheckString).digest('hex');
+  const computedHex = crypto.createHmac('sha256', secretKey).update(dataCheckString).digest('hex');
+  const computedBuf = Buffer.from(computedHex, 'hex');
+  const hashBuf = Buffer.from(hash, 'hex');
+  if (computedBuf.length !== hashBuf.length || !crypto.timingSafeEqual(computedBuf, hashBuf)) return null;
 
-  if (computedHash !== hash) return null;
+  const authDate = Number(params.get('auth_date') || 0);
+  const nowSec = Math.floor(Date.now() / 1000);
+  if (!authDate || Math.abs(nowSec - authDate) > 86400) return null;
 
   const userStr = params.get('user');
   if (!userStr) return null;
@@ -287,8 +292,33 @@ function adminMiddleware(req, res, next) {
 // ==========================================
 // 3. EXPRESS APP & REST API
 // ==========================================
+const rateBuckets = new Map();
+function rateLimit(keyPrefix, maxHits, windowMs) {
+  return (req, res, next) => {
+    const id = req.tgUser?.id || req.ip || 'anon';
+    const key = `${keyPrefix}:${id}`;
+    const now = Date.now();
+    const bucket = rateBuckets.get(key) || { count: 0, resetAt: now + windowMs };
+    if (now > bucket.resetAt) {
+      bucket.count = 0;
+      bucket.resetAt = now + windowMs;
+    }
+    bucket.count += 1;
+    rateBuckets.set(key, bucket);
+    if (bucket.count > maxHits) {
+      return res.status(429).json({ error: 'Juda ko‘p so‘rov yuborildi. Biroz kutib qayta urinib ko‘ring.' });
+    }
+    next();
+  };
+}
+
 const app = express();
-app.use(express.json({ limit: '5mb' }));
+app.use((_req, res, next) => {
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('Referrer-Policy', 'no-referrer');
+  next();
+});
+app.use(express.json({ limit: '10mb' }));
 app.use(express.static(path.join(__dirname, 'public')));
 
 app.get('/admin', (_req, res) => {
@@ -444,7 +474,7 @@ app.get('/api/wall', authMiddleware, (_req, res) => {
   res.json({ notes });
 });
 
-app.post('/api/wall', authMiddleware, (req, res) => {
+app.post('/api/wall', authMiddleware, rateLimit('wall', 10, 300000), (req, res) => {
   const text = String(req.body.text || '').trim().slice(0, 120);
   if (!text) return res.status(400).json({ error: 'Matn kiriting' });
   const user = upsertUser(req.tgUser);
@@ -469,6 +499,19 @@ app.post('/api/session/complete', authMiddleware, (req, res) => {
 
   if (!allowedDurations.includes(mins)) {
     return res.status(400).json({ error: 'Noto‘g‘ri taymer davomiyligi' });
+  }
+
+  if (!DEV_MODE) {
+    const lastSess = db.prepare(`
+      SELECT strftime('%s', completed_at) AS ts FROM sessions WHERE telegram_id = ? ORDER BY id DESC LIMIT 1
+    `).get(req.tgUser.id);
+    if (lastSess && lastSess.ts) {
+      const elapsedSec = Math.floor(Date.now() / 1000) - Number(lastSess.ts);
+      const minRequiredSec = Math.floor(mins * 60 * 0.75);
+      if (elapsedSec < minRequiredSec) {
+        return res.status(429).json({ error: 'Sessiya hali tugamagan. Halol fokus qiling!' });
+      }
+    }
   }
 
   const cleanRoomId = String(roomId || 'quiet-library');
@@ -655,7 +698,7 @@ app.post('/api/shop/equip', authMiddleware, (req, res) => {
   res.json({ user: formatUser(db.prepare('SELECT * FROM users WHERE telegram_id = ?').get(user.telegram_id)) });
 });
 
-app.post('/api/certificate/send', authMiddleware, async (req, res) => {
+app.post('/api/certificate/send', authMiddleware, rateLimit('cert', 5, 60000), async (req, res) => {
   const { imageBase64 } = req.body || {};
   if (!imageBase64 || typeof imageBase64 !== 'string') {
     return res.status(400).json({ error: 'Sertifikat rasmi topilmadi.' });
@@ -740,6 +783,14 @@ app.post('/api/admin/rooms/delete', adminMiddleware, (req, res) => {
   res.json({ ok: true });
 });
 
+app.use((err, _req, res, _next) => {
+  console.error('Express error:', err.message);
+  if (err.type === 'entity.too.large') {
+    return res.status(413).json({ error: 'Yuborilgan rasm hajmi juda katta.' });
+  }
+  return res.status(err.status || 500).json({ error: err.message || 'Serverda ichki xatolik yuz berdi.' });
+});
+
 // ==========================================
 // 4. WEBSOCKET (REAL-TIME STUDY ROOMS & CHEERS)
 // ==========================================
@@ -789,13 +840,22 @@ wss.on('connection', (ws) => {
     try {
       const msg = JSON.parse(raw.toString());
       if (msg.type === 'presence' && msg.user) {
+        let verifiedTgUser = null;
+        if (BOT_TOKEN && msg.initData) {
+          verifiedTgUser = verifyTelegramInitData(msg.initData);
+          if (!verifiedTgUser) return;
+        } else if (!DEV_MODE) {
+          return;
+        }
+        const uid = verifiedTgUser ? verifiedTgUser.id : Number(msg.user.telegram_id);
+        const dbUser = db.prepare('SELECT telegram_id, first_name, active_frame, active_badge FROM users WHERE telegram_id = ?').get(uid);
         clients.set(ws, {
-          telegram_id: msg.user.telegram_id,
-          first_name: msg.user.first_name,
-          active_frame: msg.user.active_frame || 'default',
-          active_badge: msg.user.active_badge || 'none',
+          telegram_id: dbUser ? dbUser.telegram_id : uid,
+          first_name: String((dbUser ? dbUser.first_name : msg.user.first_name) || 'Talaba').slice(0, 40),
+          active_frame: dbUser ? dbUser.active_frame : (msg.user.active_frame || 'default'),
+          active_badge: dbUser ? dbUser.active_badge : (msg.user.active_badge || 'none'),
           study_task: String(msg.studyTask || '').trim().slice(0, 60),
-          roomId: msg.roomId || 'quiet-library',
+          roomId: String(msg.roomId || 'quiet-library').slice(0, 40),
           focusing: Boolean(msg.focusing),
           endsAt: msg.endsAt || null,
           durationMinutes: msg.durationMinutes || 25,

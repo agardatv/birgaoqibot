@@ -723,14 +723,26 @@
     let ambientCtx = null;
     let ambientSource = null;
 
+    function escapeHtml(str) {
+      return String(str ?? '').replace(/[&<>"']/g, (c) => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
+      }[c]));
+    }
+
     async function api(url, method = 'GET', body = null) {
       const res = await fetch(url, {
         method,
         headers: { 'Content-Type': 'application/json', 'x-telegram-init-data': initData },
         body: body ? JSON.stringify(body) : null,
       });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || 'Xatolik yuz berdi');
+      const rawText = await res.text();
+      let data = {};
+      try {
+        data = rawText ? JSON.parse(rawText) : {};
+      } catch (_) {
+        throw new Error(`Server noto‘g‘ri javob qaytardi (HTTP ${res.status})`);
+      }
+      if (!res.ok) throw new Error(data.error || `Xatolik yuz berdi (HTTP ${res.status})`);
       return data;
     }
 
@@ -765,7 +777,7 @@
     function sendPresence() {
       if (!ws || ws.readyState !== WebSocket.OPEN || !state.user) return;
       ws.send(JSON.stringify({
-        type: 'presence', user: state.user, roomId: state.activeRoomId,
+        type: 'presence', initData, user: state.user, roomId: state.activeRoomId,
         studyTask: state.studyTask, focusing: state.focusing && !state.isBreakMode,
         endsAt: state.endsAt, durationMinutes: state.selectedMinutes,
       }));
@@ -934,7 +946,7 @@
       state.todos.forEach((t, idx) => {
         const item = document.createElement('div');
         item.className = `todo-item ${t.done ? 'done' : ''}`;
-        item.innerHTML = `<div class="todo-left"><input type="checkbox" ${t.done ? 'checked' : ''} style="accent-color:#2F6B4F;" /><span>${t.text}</span></div><button class="todo-del">×</button>`;
+        item.innerHTML = `<div class="todo-left"><input type="checkbox" ${t.done ? 'checked' : ''} style="accent-color:#2F6B4F;" /><span>${escapeHtml(t.text)}</span></div><button class="todo-del">×</button>`;
         item.querySelector('.todo-left').onclick = () => { haptic('light'); state.todos[idx].done = !state.todos[idx].done; renderTodos(); };
         item.querySelector('.todo-del').onclick = () => { state.todos.splice(idx, 1); renderTodos(); };
         list.appendChild(item);
@@ -949,7 +961,7 @@
         data.notes.forEach((n) => {
           const div = document.createElement('div');
           div.style.cssText = 'padding:8px 10px;background:var(--bg);border-radius:10px;font-size:12px;';
-          div.innerHTML = `<b>${n.author_name}:</b> ${n.text}`;
+          div.innerHTML = `<b>${escapeHtml(n.author_name)}:</b> ${escapeHtml(n.text)}`;
           list.appendChild(div);
         });
       } catch (_) {}
@@ -1000,7 +1012,7 @@
         const isSelf = state.user && Number(m.telegram_id) === Number(state.user.telegram_id);
         const badge = m.active_badge && m.active_badge !== 'none' ? ` ${m.active_badge}` : '';
         const frameClass = m.active_frame && m.active_frame !== 'default' ? `frame-${m.active_frame}` : '';
-        const taskLine = m.study_task ? `📖 ${m.study_task}` : (m.focusing ? 'Fokusda' : 'Xonada');
+        const taskLine = m.study_task ? `📖 ${escapeHtml(m.study_task)}` : (m.focusing ? 'Fokusda' : 'Xonada');
         let statusHtml = '<span class="idle-badge">Kutmoqda</span>';
         if (m.focusing && m.endsAt) {
           const leftMins = Math.max(1, Math.ceil((m.endsAt - Date.now()) / 60000));
@@ -1011,7 +1023,7 @@
           : '';
         const row = document.createElement('div');
         row.className = 'user-row';
-        row.innerHTML = `<div class="user-left"><div class="avatar ${frameClass}">${(m.first_name || 'T')[0].toUpperCase()}</div><div style="min-width:0;"><div class="user-name">${m.first_name}${badge}</div><div class="user-meta">${taskLine}</div></div></div><div class="member-right">${cheersHtml}${statusHtml}</div>`;
+        row.innerHTML = `<div class="user-left"><div class="avatar ${frameClass}">${escapeHtml((m.first_name || 'T')[0].toUpperCase())}</div><div style="min-width:0;"><div class="user-name">${escapeHtml(m.first_name)}${escapeHtml(badge)}</div><div class="user-meta">${taskLine}</div></div></div><div class="member-right">${cheersHtml}${statusHtml}</div>`;
         row.querySelectorAll('.cheer-btn').forEach((btn) => {
           btn.onclick = (e) => { e.stopPropagation(); sendCheer(btn.dataset.uid, btn.dataset.emoji); };
         });
@@ -1202,7 +1214,7 @@
           const frameClass = u.active_frame && u.active_frame !== 'default' ? `frame-${u.active_frame}` : '';
           const card = document.createElement('div');
           card.className = `glass-card podium-card ${cls}`;
-          card.innerHTML = `<div class="podium-rank">${medal}</div><div class="avatar ${frameClass}">${(u.first_name || 'T')[0].toUpperCase()}</div><div class="podium-name">${u.first_name}${badge}</div><div class="podium-mins">${u.minutes} daq</div><div class="podium-xp">${u.minutes * 10} XP</div>`;
+          card.innerHTML = `<div class="podium-rank">${medal}</div><div class="avatar ${frameClass}">${escapeHtml((u.first_name || 'T')[0].toUpperCase())}</div><div class="podium-name">${escapeHtml(u.first_name)}${escapeHtml(badge)}</div><div class="podium-mins">${u.minutes} daq</div><div class="podium-xp">${u.minutes * 10} XP</div>`;
           card.onclick = () => openUserProfile(u.telegram_id);
           podium.appendChild(card);
         });
@@ -1213,7 +1225,7 @@
           const frameClass = u.active_frame && u.active_frame !== 'default' ? `frame-${u.active_frame}` : '';
           const row = document.createElement('div');
           row.className = 'user-row';
-          row.innerHTML = `<div class="user-left"><strong style="width:26px;font-size:14px;color:var(--text-secondary);">#${i + 4}</strong><div class="avatar ${frameClass}">${(u.first_name || 'T')[0].toUpperCase()}</div><div style="min-width:0;"><div class="user-name">${u.first_name}${badge}</div><div class="user-meta">${u.league || `${u.minutes * 10} XP`}</div></div></div><div class="live-badge">${u.minutes} daq</div>`;
+          row.innerHTML = `<div class="user-left"><strong style="width:26px;font-size:14px;color:var(--text-secondary);">#${i + 4}</strong><div class="avatar ${frameClass}">${escapeHtml((u.first_name || 'T')[0].toUpperCase())}</div><div style="min-width:0;"><div class="user-name">${escapeHtml(u.first_name)}${escapeHtml(badge)}</div><div class="user-meta">${escapeHtml(u.league || `${u.minutes * 10} XP`)}</div></div></div><div class="live-badge">${u.minutes} daq</div>`;
           row.onclick = () => openUserProfile(u.telegram_id);
           list.appendChild(row);
         });
