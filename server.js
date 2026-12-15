@@ -288,7 +288,7 @@ function adminMiddleware(req, res, next) {
 // 3. EXPRESS APP & REST API
 // ==========================================
 const app = express();
-app.use(express.json());
+app.use(express.json({ limit: '5mb' }));
 app.use(express.static(path.join(__dirname, 'public')));
 
 app.get('/admin', (_req, res) => {
@@ -643,6 +643,41 @@ app.post('/api/shop/equip', authMiddleware, (req, res) => {
     const item = SHOP_ITEMS.find((i) => i.id === itemId);
     if (!item || !user.unlocked_items.includes(item.id)) {
       return res.status(400).json({ error: 'Bu bezak sizda ochilmagan' });
+
+app.post('/api/certificate/send', authMiddleware, async (req, res) => {
+  const { imageBase64 } = req.body || {};
+  if (!imageBase64 || typeof imageBase64 !== 'string') {
+    return res.status(400).json({ error: 'Sertifikat rasmi topilmadi.' });
+  }
+  const base64Data = imageBase64.replace(/^data:image\/png;base64,/, '');
+  const buffer = Buffer.from(base64Data, 'base64');
+  if (!buffer.length || buffer.length > 4 * 1024 * 1024) {
+    return res.status(400).json({ error: 'Rasm hajmi noto‘g‘ri.' });
+  }
+
+  if (!bot) {
+    return res.json({ ok: true, dev: true, botUsername: BOT_USERNAME });
+  }
+
+  const user = upsertUser(req.tgUser);
+  const todayStats = getTodayStats(req.tgUser.id);
+  try {
+    await bot.sendPhoto(
+      req.tgUser.id,
+      buffer,
+      {
+        caption: `🎓 <b>${user.first_name}</b>, bugungi BirgaO‘qi sertifikatingiz!\n⏱ Bugun: <b>${todayStats.minutes} daqiqa</b> · 🔥 Streak: <b>${user.streak_days} kun</b>\n\nDo‘stlaringizni ham chaqiring: @${BOT_USERNAME}`,
+        parse_mode: 'HTML',
+      },
+      { filename: 'birgaoqi-sertifikat.png', contentType: 'image/png' }
+    );
+    return res.json({ ok: true, botUsername: BOT_USERNAME });
+  } catch (err) {
+    console.error('Certificate send error:', err.message);
+    return res.status(500).json({ error: 'Bot chatiga yuborib bo‘lmadi. Avval botda /start bosing.' });
+  }
+});
+
     }
     if (item.type === 'frame') {
       db.prepare('UPDATE users SET active_frame = ? WHERE telegram_id = ?').run(item.key, user.telegram_id);

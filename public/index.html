@@ -555,7 +555,7 @@
 
         <div class="action-row">
           <button class="share-btn" id="shareStatsBtn">📤 Matn ulashish</button>
-          <button class="story-btn" id="storyCardBtn">🖼 Story kartasi</button>
+          <button class="story-btn" id="storyCardBtn">🎓 Sertifikat / Story</button>
         </div>
 
         <div class="glass-card settings-card">
@@ -659,11 +659,11 @@
   <!-- Story Card Modal -->
   <div class="modal-backdrop" id="storyModal">
     <div class="modal-box">
-      <h3>🖼 Story uchun natija kartangiz</h3>
-      <img id="storyPreviewImg" alt="Natija kartasi" />
+      <h3>🎓 Natija sertifikatingiz</h3>
+      <img id="storyPreviewImg" alt="Natija sertifikati" />
       <div class="action-row" style="margin-bottom:0;">
         <button class="shop-btn" id="closeStoryModal" style="padding:11px;">Yopish</button>
-        <a id="downloadStoryLink" class="main-btn btn-start" download="birgaoqi-natija.png" style="padding:11px;font-size:13px;text-decoration:none;display:block;">Yuklab olish</a>
+        <button class="main-btn btn-start" id="downloadStoryBtn" style="padding:11px;font-size:13px;">📥 Yuklab olish</button>
       </div>
     </div>
   </div>
@@ -1266,8 +1266,8 @@
       ctx.fillStyle = '#5E6860'; ctx.font = '22px sans-serif'; ctx.fillText('Umumiy o‘qish', 400, 680);
       ctx.fillStyle = '#5E6860'; ctx.font = '22px sans-serif'; ctx.fillText(`Sen ham birga o‘qi: t.me/${state.botUsername}`, 56, 825);
       const dataUrl = canvas.toDataURL('image/png');
+      window.currentStoryDataUrl = dataUrl;
       document.getElementById('storyPreviewImg').src = dataUrl;
-      document.getElementById('downloadStoryLink').href = dataUrl;
       document.getElementById('storyModal').classList.add('open');
     }
 
@@ -1394,6 +1394,37 @@
 
     document.getElementById('storyCardBtn').onclick = generateStoryCard;
     document.getElementById('closeStoryModal').onclick = () => document.getElementById('storyModal').classList.remove('open');
+    document.getElementById('downloadStoryBtn').onclick = async () => {
+      if (!window.currentStoryDataUrl) return;
+      const btn = document.getElementById('downloadStoryBtn');
+      const prevText = btn.textContent;
+      btn.disabled = true;
+      btn.textContent = '⏳ Yuborilmoqda...';
+      try {
+        const res = await api('/api/certificate/send', {
+          method: 'POST',
+          body: JSON.stringify({ imageBase64: window.currentStoryDataUrl }),
+        });
+        document.getElementById('storyModal').classList.remove('open');
+        if (tg && !res.dev) {
+          if (tg.openTelegramLink && (res.botUsername || state.botUsername)) {
+            tg.openTelegramLink(`https://t.me/${res.botUsername || state.botUsername}`);
+          }
+          if (tg.close) setTimeout(() => tg.close(), 120);
+        } else {
+          const a = document.createElement('a');
+          a.href = window.currentStoryDataUrl;
+          a.download = 'birgaoqi-sertifikat.png';
+          a.click();
+          showAlert('Sertifikat tayyor!');
+        }
+      } catch (e) {
+        showAlert(e.message || 'Sertifikat yuborilmadi.');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = prevText;
+      }
+    };
     document.getElementById('reminderToggle').addEventListener('change', async (e) => {
       const res = await api('/api/user/reminders', 'POST', { enabled: e.target.checked }); state.user = res.user;
     });
