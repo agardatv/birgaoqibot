@@ -7,18 +7,29 @@
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
     :root {
-      --bg: #070b18;
-      --surface: rgba(19, 27, 52, 0.78);
-      --surface-solid: #131b34;
-      --surface-2: rgba(30, 41, 78, 0.72);
-      --text: #f4f7ff;
-      --muted: #8f9dc4;
-      --accent: #fbbf24;
-      --cyan: #38bdf8;
-      --indigo: #818cf8;
-      --success: #34d399;
-      --danger: #fb7185;
-      --border: rgba(255, 255, 255, 0.09);
+      --bg: #090D19;
+      --bg-secondary: #0F172A;
+      --card: rgba(20, 27, 46, 0.78);
+      --card-solid: #141B2E;
+      --card-hover: rgba(30, 41, 68, 0.85);
+      --blue: #3B82F6;
+      --purple: #8B5CF6;
+      --cyan: #22D3EE;
+      --gold: #FBBF24;
+      --orange: #F97316;
+      --success: #34D399;
+      --danger: #FB7185;
+      --text: #F8FAFC;
+      --text-secondary: #94A3B8;
+      --border: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(59, 130, 246, 0.35);
+      --grad-blue-purple: linear-gradient(135deg, #3B82F6 0%, #8B5CF6 100%);
+      --grad-cyan-blue: linear-gradient(135deg, #22D3EE 0%, #3B82F6 100%);
+      --grad-gold-orange: linear-gradient(135deg, #FBBF24 0%, #F97316 100%);
+      --shadow-card: 0 12px 32px rgba(0, 0, 0, 0.35);
+      --radius-lg: 22px;
+      --radius-md: 16px;
+      --radius-sm: 12px;
     }
 
     * {
@@ -28,123 +39,139 @@
       -webkit-tap-highlight-color: transparent;
     }
 
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', Roboto, sans-serif;
+    html, body {
       background: var(--bg);
       color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Inter', 'Segoe UI', Roboto, sans-serif;
       min-height: 100vh;
-      padding-bottom: 92px;
       overflow-x: hidden;
-      position: relative;
+      line-height: 1.45;
     }
 
+    /* Ambient Background Glows */
     body::before,
     body::after {
       content: '';
       position: fixed;
       border-radius: 50%;
-      filter: blur(80px);
-      z-index: -1;
+      filter: blur(95px);
       pointer-events: none;
+      z-index: 0;
     }
     body::before {
-      width: 280px;
-      height: 280px;
-      top: -90px;
-      left: -80px;
-      background: rgba(56, 189, 248, 0.18);
+      width: 340px;
+      height: 340px;
+      top: -120px;
+      left: -100px;
+      background: rgba(59, 130, 246, 0.16);
     }
     body::after {
-      width: 300px;
-      height: 300px;
-      bottom: 40px;
-      right: -100px;
-      background: rgba(251, 191, 36, 0.13);
+      width: 360px;
+      height: 360px;
+      bottom: -80px;
+      right: -120px;
+      background: rgba(139, 92, 246, 0.14);
     }
 
-    .container {
-      max-width: 480px;
+    /* App Shell Layout */
+    .app-shell {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      min-height: 100vh;
+    }
+
+    /* Desktop Sidebar */
+    .sidebar {
+      display: none;
+    }
+
+    .main-area {
+      flex: 1;
+      min-width: 0;
+      padding: 14px 16px 96px;
+      max-width: 1140px;
       margin: 0 auto;
-      padding: 14px 16px;
+      width: 100%;
     }
 
-    /* Header */
+    /* Topbar (Mobile & Tablet) */
     .topbar {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin-bottom: 14px;
+      gap: 12px;
+      margin-bottom: 16px;
     }
 
-    .brand { display: flex; align-items: center; gap: 11px; }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      min-width: 0;
+    }
 
     .brand-icon {
-      width: 40px;
-      height: 40px;
-      border-radius: 13px;
-      background: linear-gradient(135deg, #38bdf8 0%, #6366f1 55%, #fbbf24 100%);
+      flex: 0 0 auto;
+      width: 42px;
+      height: 42px;
+      border-radius: 14px;
+      background: var(--grad-blue-purple);
       display: grid;
       place-items: center;
-      font-size: 19px;
-      box-shadow: 0 6px 18px rgba(56, 189, 248, 0.25);
+      font-size: 20px;
+      box-shadow: 0 8px 20px rgba(59, 130, 246, 0.3);
     }
 
-    .brand h1 { font-size: 18px; font-weight: 800; letter-spacing: -0.3px; }
-    .brand p { font-size: 12px; color: var(--muted); margin-top: 1px; }
+    .brand-text h1 {
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: -0.3px;
+    }
 
-    .points-pill {
-      background: linear-gradient(135deg, rgba(251, 191, 36, 0.16), rgba(251, 191, 36, 0.06));
+    .brand-text p {
+      font-size: 12px;
+      color: var(--text-secondary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .coin-pill {
+      flex: 0 0 auto;
+      background: rgba(251, 191, 36, 0.12);
       border: 1px solid rgba(251, 191, 36, 0.35);
       padding: 7px 13px;
       border-radius: 999px;
       font-size: 13px;
       font-weight: 700;
-      color: var(--accent);
-      display: flex;
+      color: var(--gold);
+      display: inline-flex;
       align-items: center;
       gap: 6px;
     }
 
-    /* Daily Goal Bar */
-    .goal-card {
-      background: var(--surface);
-      backdrop-filter: blur(14px);
+    /* Glass Card Base */
+    .glass-card {
+      background: var(--card);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
       border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 11px 14px;
-      margin-bottom: 12px;
-      cursor: pointer;
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-card);
     }
 
-    .goal-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 12px;
-      font-weight: 600;
-      margin-bottom: 7px;
+    /* Tabs */
+    .tab-panel {
+      display: none;
+      animation: panelIn 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .tab-panel.active {
+      display: block;
     }
 
-    .goal-track {
-      height: 7px;
-      background: rgba(255, 255, 255, 0.07);
-      border-radius: 999px;
-      overflow: hidden;
-    }
-
-    .goal-fill {
-      height: 100%;
-      width: 0%;
-      border-radius: 999px;
-      background: linear-gradient(90deg, var(--cyan), var(--success));
-      transition: width 0.4s ease;
-    }
-
-    .tab-panel { display: none; animation: fadeIn 0.22s ease; }
-    .tab-panel.active { display: block; }
-
-    @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(4px); }
+    @keyframes panelIn {
+      from { opacity: 0; transform: translateY(8px); }
       to { opacity: 1; transform: translateY(0); }
     }
 
@@ -153,131 +180,167 @@
       50% { opacity: 0.45; transform: scale(0.8); }
     }
 
-    /* Room Pills */
+    /* Room Switcher */
     .rooms-bar {
       display: flex;
       gap: 8px;
       overflow-x: auto;
-      padding: 2px 0 8px;
-      margin-bottom: 10px;
+      padding: 2px 0 10px;
+      margin-bottom: 12px;
       scrollbar-width: none;
     }
     .rooms-bar::-webkit-scrollbar { display: none; }
 
     .room-pill {
       flex: 0 0 auto;
-      background: var(--surface);
-      backdrop-filter: blur(14px);
+      background: var(--card);
+      backdrop-filter: blur(12px);
       border: 1px solid var(--border);
       border-radius: 14px;
-      padding: 9px 13px;
+      padding: 9px 14px;
       color: var(--text);
       cursor: pointer;
-      display: flex;
+      display: inline-flex;
       align-items: center;
       gap: 8px;
       font-size: 13px;
       font-weight: 600;
+      transition: transform 0.15s, border-color 0.2s, background 0.2s;
     }
+    .room-pill:hover { border-color: rgba(255, 255, 255, 0.2); }
+    .room-pill:active { transform: scale(0.97); }
 
     .room-pill.active {
-      background: linear-gradient(135deg, rgba(56, 189, 248, 0.18), rgba(99, 102, 241, 0.14));
+      background: linear-gradient(135deg, rgba(59, 130, 246, 0.22), rgba(139, 92, 246, 0.18));
       border-color: var(--cyan);
-      box-shadow: 0 6px 18px rgba(56, 189, 248, 0.16);
+      box-shadow: 0 6px 18px rgba(34, 211, 238, 0.14);
     }
 
     .room-pill.create-btn {
       border: 1px dashed rgba(251, 191, 36, 0.5);
       background: rgba(251, 191, 36, 0.06);
-      color: var(--accent);
+      color: var(--gold);
     }
 
     .room-pill .count {
       font-size: 11px;
-      background: rgba(56, 189, 248, 0.16);
+      background: rgba(34, 211, 238, 0.16);
       color: var(--cyan);
       padding: 2px 7px;
       border-radius: 999px;
       font-weight: 700;
     }
 
-    /* Main Timer Card */
+    /* Xona Responsive Grid */
+    .xona-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+
+    .xona-side {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* Timer Card */
     .timer-card {
-      background: var(--surface);
-      backdrop-filter: blur(18px);
-      border: 1px solid var(--border);
-      border-radius: 26px;
-      padding: 16px 16px 18px;
+      padding: 20px 18px;
       text-align: center;
-      margin-bottom: 14px;
-      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
+      position: relative;
+      overflow: hidden;
     }
 
     .room-header-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
-      margin-bottom: 10px;
+      gap: 10px;
+      margin-bottom: 12px;
     }
 
-    .room-subtitle { font-size: 12px; color: var(--muted); text-align: left; font-weight: 500; }
+    .room-subtitle {
+      font-size: 12px;
+      color: var(--text-secondary);
+      text-align: left;
+      font-weight: 500;
+    }
 
     .invite-mini-btn {
       flex: 0 0 auto;
-      background: rgba(56, 189, 248, 0.15);
+      background: rgba(34, 211, 238, 0.14);
       color: var(--cyan);
-      border: 1px solid rgba(56, 189, 248, 0.35);
-      border-radius: 9px;
-      padding: 5px 10px;
+      border: 1px solid rgba(34, 211, 238, 0.35);
+      border-radius: 10px;
+      padding: 6px 11px;
       font-size: 11px;
       font-weight: 700;
       cursor: pointer;
+      transition: transform 0.15s;
     }
+    .invite-mini-btn:active { transform: scale(0.96); }
 
     .task-input {
       width: 100%;
-      background: rgba(11, 16, 33, 0.65);
+      background: rgba(9, 13, 25, 0.65);
       border: 1px solid var(--border);
-      border-radius: 13px;
-      padding: 10px 13px;
+      border-radius: var(--radius-sm);
+      padding: 11px 14px;
       color: var(--text);
       font-size: 13px;
-      margin-bottom: 14px;
+      margin-bottom: 18px;
       outline: none;
+      transition: border-color 0.2s;
     }
-    .task-input::placeholder { color: var(--muted); }
+    .task-input::placeholder { color: var(--text-secondary); }
     .task-input:focus { border-color: var(--cyan); }
 
+    /* Circular Focus Timer */
     .ring-wrap {
       position: relative;
-      width: 196px;
-      height: 196px;
-      margin: 0 auto 12px;
+      width: 224px;
+      height: 224px;
+      margin: 0 auto 14px;
       display: grid;
       place-items: center;
     }
 
-    .ring-wrap svg {
-      transform: rotate(-90deg);
-      width: 196px;
-      height: 196px;
-      filter: drop-shadow(0 0 12px rgba(56, 189, 248, 0.2));
+    .ring-halo {
+      position: absolute;
+      width: 170px;
+      height: 170px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(59, 130, 246, 0.2), transparent 72%);
+      pointer-events: none;
     }
 
-    .ring-bg { fill: none; stroke: rgba(255, 255, 255, 0.06); stroke-width: 11; }
+    .ring-wrap svg {
+      transform: rotate(-90deg);
+      width: 224px;
+      height: 224px;
+      filter: drop-shadow(0 0 14px rgba(34, 211, 238, 0.22));
+    }
+
+    .ring-bg {
+      fill: none;
+      stroke: rgba(255, 255, 255, 0.06);
+      stroke-width: 12;
+    }
 
     .ring-progress {
       fill: none;
       stroke: url(#timerGrad);
-      stroke-width: 11;
+      stroke-width: 12;
       stroke-linecap: round;
-      stroke-dasharray: 540.35;
+      stroke-dasharray: 615.75;
       stroke-dashoffset: 0;
       transition: stroke-dashoffset 0.5s linear;
     }
 
-    .ring-progress.break-mode { stroke: var(--success); }
+    .ring-progress.break-mode {
+      stroke: var(--success);
+    }
 
     .timer-center {
       position: absolute;
@@ -289,54 +352,61 @@
     }
 
     .timer-digits {
-      font-size: 40px;
+      font-size: 46px;
       font-weight: 800;
       font-variant-numeric: tabular-nums;
-      background: linear-gradient(180deg, #ffffff 30%, #cbd5e1 100%);
+      letter-spacing: -1px;
+      background: linear-gradient(180deg, #FFFFFF 35%, #CBD5E1 100%);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
     }
 
-    .timer-status { font-size: 11px; color: var(--muted); margin-top: 3px; font-weight: 500; }
+    .timer-status {
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin-top: 4px;
+      font-weight: 600;
+    }
 
     .bonus-chip {
       display: none;
-      margin: 0 auto 10px;
-      padding: 4px 11px;
+      margin: 0 auto 12px;
+      padding: 5px 12px;
       border-radius: 999px;
       font-size: 11px;
       font-weight: 700;
       background: rgba(52, 211, 153, 0.14);
       color: var(--success);
-      border: 1px solid rgba(52, 211, 153, 0.3);
+      border: 1px solid rgba(52, 211, 153, 0.32);
       width: fit-content;
     }
 
     .presets {
       display: inline-flex;
-      background: rgba(11, 16, 33, 0.65);
+      background: rgba(9, 13, 25, 0.65);
       border: 1px solid var(--border);
       padding: 4px;
-      border-radius: 13px;
+      border-radius: 14px;
       gap: 4px;
-      margin-bottom: 10px;
+      margin-bottom: 12px;
     }
 
     .preset-btn {
       background: transparent;
       border: none;
-      color: var(--muted);
-      padding: 7px 14px;
-      border-radius: 9px;
+      color: var(--text-secondary);
+      padding: 8px 16px;
+      border-radius: 10px;
       font-size: 13px;
       font-weight: 700;
       cursor: pointer;
+      transition: all 0.2s;
     }
 
     .preset-btn.active {
       color: var(--text);
-      background: linear-gradient(135deg, rgba(251, 191, 36, 0.22), rgba(251, 191, 36, 0.08));
-      box-shadow: inset 0 0 0 1px rgba(251, 191, 36, 0.45);
+      background: var(--grad-gold-orange);
+      box-shadow: 0 4px 12px rgba(251, 191, 36, 0.25);
     }
 
     .preset-btn:disabled { opacity: 0.4; cursor: not-allowed; }
@@ -346,40 +416,44 @@
       justify-content: center;
       gap: 6px;
       flex-wrap: wrap;
-      margin-bottom: 14px;
+      margin-bottom: 16px;
     }
 
     .ambient-btn {
       background: rgba(255, 255, 255, 0.04);
       border: 1px solid var(--border);
-      color: var(--muted);
-      padding: 5px 10px;
+      color: var(--text-secondary);
+      padding: 6px 12px;
       border-radius: 999px;
-      font-size: 11px;
+      font-size: 12px;
       font-weight: 600;
       cursor: pointer;
+      transition: all 0.2s;
     }
 
     .ambient-btn.active {
       color: var(--cyan);
-      border-color: rgba(56, 189, 248, 0.5);
-      background: rgba(56, 189, 248, 0.12);
+      border-color: rgba(34, 211, 238, 0.5);
+      background: rgba(34, 211, 238, 0.12);
     }
 
     .main-btn {
       width: 100%;
-      padding: 13px;
+      padding: 14px;
       border-radius: 15px;
       border: none;
       font-size: 15px;
       font-weight: 700;
       cursor: pointer;
+      transition: transform 0.15s, filter 0.2s;
     }
+    .main-btn:hover { filter: brightness(1.06); }
+    .main-btn:active { transform: scale(0.98); }
 
     .btn-start {
-      background: linear-gradient(135deg, #38bdf8 0%, #3b82f6 50%, #6366f1 100%);
+      background: var(--grad-blue-purple);
       color: #fff;
-      box-shadow: 0 8px 22px rgba(59, 130, 246, 0.35);
+      box-shadow: 0 10px 24px rgba(59, 130, 246, 0.35);
     }
 
     .btn-break {
@@ -392,45 +466,84 @@
     .btn-stop {
       background: rgba(251, 113, 133, 0.14);
       color: var(--danger);
-      border: 1px solid rgba(251, 113, 133, 0.38);
+      border: 1px solid rgba(251, 113, 133, 0.4);
     }
 
-    .shield-note { font-size: 11px; color: var(--muted); margin-top: 9px; opacity: 0.85; }
+    .shield-note {
+      font-size: 11px;
+      color: var(--text-secondary);
+      margin-top: 10px;
+    }
 
-    /* Mini To-Do Card */
-    .todo-card {
-      background: var(--surface);
-      backdrop-filter: blur(14px);
-      border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 13px 14px;
-      margin-bottom: 14px;
+    /* Daily Goal & To-Do */
+    .goal-card {
+      padding: 14px 16px;
+      cursor: pointer;
+      transition: border-color 0.2s;
+    }
+    .goal-card:hover { border-color: var(--border-strong); }
+
+    .goal-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 9px;
+    }
+
+    .progress-track {
+      height: 8px;
+      background: rgba(255, 255, 255, 0.07);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: var(--grad-cyan-blue);
+      transition: width 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .todo-card { padding: 15px 16px; }
+
+    .section-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
     }
 
     .todo-add-row {
       display: flex;
       gap: 8px;
-      margin-bottom: 8px;
+      margin-bottom: 10px;
     }
 
     .todo-input {
       flex: 1;
-      background: rgba(11, 16, 33, 0.65);
+      background: rgba(9, 13, 25, 0.65);
       border: 1px solid var(--border);
       border-radius: 10px;
-      padding: 8px 11px;
+      padding: 9px 12px;
       color: var(--text);
       font-size: 12px;
       outline: none;
     }
+    .todo-input:focus { border-color: var(--cyan); }
 
     .todo-add-btn {
-      background: rgba(56, 189, 248, 0.18);
-      color: var(--cyan);
-      border: 1px solid rgba(56, 189, 248, 0.35);
+      background: var(--grad-cyan-blue);
+      color: #fff;
+      border: none;
       border-radius: 10px;
-      padding: 0 13px;
-      font-size: 16px;
+      padding: 0 14px;
+      font-size: 18px;
       font-weight: 700;
       cursor: pointer;
     }
@@ -442,42 +555,34 @@
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      font-size: 12px;
-      padding: 6px 8px;
-      border-radius: 9px;
+      font-size: 13px;
+      padding: 7px 10px;
+      border-radius: 10px;
       background: rgba(255, 255, 255, 0.03);
     }
 
-    .todo-item.done span { text-decoration: line-through; color: var(--muted); }
+    .todo-item.done span { text-decoration: line-through; color: var(--text-secondary); }
+    .todo-left { display: flex; align-items: center; gap: 8px; cursor: pointer; flex: 1; min-width: 0; }
+    .todo-left span { word-break: break-word; }
+    .todo-del { background: none; border: none; color: var(--text-secondary); font-size: 16px; cursor: pointer; padding: 0 4px; }
 
-    .todo-left { display: flex; align-items: center; gap: 8px; cursor: pointer; flex: 1; }
-    .todo-del { background: none; border: none; color: var(--muted); font-size: 14px; cursor: pointer; }
-
-    /* Section & Cards */
-    .section-title {
-      font-size: 13px;
-      font-weight: 700;
-      color: var(--muted);
-      margin-bottom: 9px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 0 2px;
-    }
+    /* Members & Co-study Stats */
+    .members-card { padding: 15px 16px; }
 
     .card-list { display: flex; flex-direction: column; gap: 9px; }
 
     .user-row {
-      background: var(--surface);
-      backdrop-filter: blur(12px);
+      background: rgba(15, 23, 42, 0.65);
       border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 11px 13px;
+      border-radius: var(--radius-md);
+      padding: 10px 12px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
+      transition: transform 0.15s, border-color 0.2s;
     }
+    .user-row:hover { border-color: rgba(255, 255, 255, 0.16); }
 
     .user-left { display: flex; align-items: center; gap: 11px; min-width: 0; }
 
@@ -486,21 +591,21 @@
       width: 40px;
       height: 40px;
       border-radius: 50%;
-      background: linear-gradient(135deg, #1e293b, #334155);
+      background: linear-gradient(135deg, #1E293B, #334155);
       display: grid;
       place-items: center;
       font-weight: 800;
       font-size: 15px;
-      border: 2px solid rgba(255, 255, 255, 0.12);
+      border: 2px solid rgba(255, 255, 255, 0.14);
     }
 
-    .frame-amber { border-color: #fbbf24; box-shadow: 0 0 12px rgba(251, 191, 36, 0.45); }
-    .frame-cyan { border-color: #38bdf8; box-shadow: 0 0 12px rgba(56, 189, 248, 0.45); }
-    .frame-emerald { border-color: #34d399; box-shadow: 0 0 12px rgba(52, 211, 153, 0.45); }
-    .frame-royal { border-color: #a855f7; box-shadow: 0 0 12px rgba(168, 85, 247, 0.5); }
+    .frame-amber { border-color: #FBBF24; box-shadow: 0 0 12px rgba(251, 191, 36, 0.45); }
+    .frame-cyan { border-color: #22D3EE; box-shadow: 0 0 12px rgba(34, 211, 238, 0.45); }
+    .frame-emerald { border-color: #34D399; box-shadow: 0 0 12px rgba(52, 211, 153, 0.45); }
+    .frame-royal { border-color: #8B5CF6; box-shadow: 0 0 12px rgba(139, 92, 246, 0.5); }
 
     .user-name { font-size: 14px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .user-meta { font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 1px; }
+    .user-meta { font-size: 12px; color: var(--text-secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
     .member-right { display: flex; align-items: center; gap: 6px; flex: 0 0 auto; }
 
@@ -508,19 +613,21 @@
       background: rgba(255, 255, 255, 0.05);
       border: 1px solid var(--border);
       border-radius: 8px;
-      padding: 4px 6px;
+      padding: 4px 7px;
       font-size: 12px;
       cursor: pointer;
+      transition: transform 0.15s;
     }
+    .cheer-btn:active { transform: scale(1.2); }
 
     .live-badge {
       font-size: 11px;
       font-weight: 700;
-      padding: 5px 9px;
+      padding: 5px 10px;
       border-radius: 999px;
       background: rgba(52, 211, 153, 0.14);
       color: var(--success);
-      border: 1px solid rgba(52, 211, 153, 0.25);
+      border: 1px solid rgba(52, 211, 153, 0.28);
       display: inline-flex;
       align-items: center;
       gap: 5px;
@@ -531,43 +638,23 @@
     .idle-badge {
       font-size: 11px;
       font-weight: 600;
-      padding: 5px 9px;
+      padding: 5px 10px;
       border-radius: 999px;
       background: rgba(255, 255, 255, 0.05);
-      color: var(--muted);
+      color: var(--text-secondary);
     }
 
-    /* Floating Cheer Toast */
-    .cheer-toast {
-      position: fixed;
-      top: 18px;
-      left: 50%;
-      transform: translateX(-50%) translateY(-20px);
-      background: rgba(19, 27, 52, 0.95);
-      border: 1px solid rgba(251, 191, 36, 0.5);
-      color: var(--text);
-      padding: 9px 16px;
-      border-radius: 999px;
-      font-size: 13px;
-      font-weight: 700;
-      opacity: 0;
-      pointer-events: none;
-      transition: all 0.28s ease;
-      z-index: 80;
-      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.45);
-    }
-    .cheer-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
-
-    /* Leaderboard */
+    /* Leaderboard & Podium */
     .segment {
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 6px;
-      background: var(--surface);
+      background: var(--card);
       border: 1px solid var(--border);
       padding: 5px;
-      border-radius: 14px;
+      border-radius: 15px;
       margin-bottom: 14px;
+      max-width: 380px;
     }
 
     .seg-btn {
@@ -575,125 +662,189 @@
       border: none;
       border-radius: 10px;
       background: transparent;
-      color: var(--muted);
+      color: var(--text-secondary);
       font-weight: 700;
       font-size: 13px;
       cursor: pointer;
+      transition: all 0.2s;
     }
 
     .seg-btn.active {
-      background: linear-gradient(135deg, rgba(56, 189, 248, 0.2), rgba(99, 102, 241, 0.15));
-      color: var(--text);
+      background: var(--grad-blue-purple);
+      color: #fff;
     }
 
-    .top-1 { border-color: rgba(251, 191, 36, 0.45); background: linear-gradient(135deg, rgba(251, 191, 36, 0.12), var(--surface)); }
-    .top-2 { border-color: rgba(148, 163, 184, 0.4); background: linear-gradient(135deg, rgba(148, 163, 184, 0.1), var(--surface)); }
-    .top-3 { border-color: rgba(217, 119, 6, 0.4); background: linear-gradient(135deg, rgba(217, 119, 6, 0.1), var(--surface)); }
-
-    /* Profile Hero, Weekly Chart & Shop */
-    .profile-hero {
-      background: linear-gradient(135deg, rgba(56, 189, 248, 0.14), rgba(99, 102, 241, 0.12), rgba(251, 191, 36, 0.08));
-      border: 1px solid var(--border);
-      border-radius: 22px;
-      padding: 16px;
+    .my-rank-banner {
+      padding: 12px 16px;
+      margin-bottom: 14px;
       display: flex;
       align-items: center;
-      gap: 14px;
-      margin-bottom: 12px;
+      justify-content: space-between;
+      border-color: rgba(59, 130, 246, 0.35);
+      background: linear-gradient(135deg, rgba(59, 130, 246, 0.14), rgba(139, 92, 246, 0.1));
     }
 
-    .profile-hero .avatar { width: 56px; height: 56px; font-size: 22px; }
+    .podium-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.12fr 1fr;
+      gap: 10px;
+      align-items: end;
+      margin-bottom: 16px;
+    }
+
+    .podium-card {
+      padding: 14px 8px;
+      text-align: center;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .podium-1 {
+      border-color: rgba(251, 191, 36, 0.5);
+      background: linear-gradient(180deg, rgba(251, 191, 36, 0.16), var(--card));
+      padding-top: 20px;
+      padding-bottom: 18px;
+    }
+    .podium-2 {
+      border-color: rgba(148, 163, 184, 0.45);
+      background: linear-gradient(180deg, rgba(148, 163, 184, 0.12), var(--card));
+    }
+    .podium-3 {
+      border-color: rgba(249, 115, 22, 0.45);
+      background: linear-gradient(180deg, rgba(249, 115, 22, 0.12), var(--card));
+    }
+
+    .podium-rank { font-size: 22px; }
+    .podium-name { font-size: 13px; font-weight: 700; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .podium-mins { font-size: 12px; font-weight: 700; color: var(--cyan); }
+    .podium-xp { font-size: 10px; color: var(--text-secondary); }
+
+    /* Profile Dashboard */
+    .profile-hero {
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      margin-bottom: 14px;
+      background: linear-gradient(135deg, rgba(59, 130, 246, 0.15), rgba(139, 92, 246, 0.14), rgba(34, 211, 238, 0.08));
+    }
+
+    .hero-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .hero-user { display: flex; align-items: center; gap: 14px; min-width: 0; }
+    .hero-user .avatar { width: 58px; height: 58px; font-size: 22px; }
 
     .level-badge {
       display: inline-block;
       margin-top: 4px;
       font-size: 11px;
       font-weight: 700;
-      padding: 3px 9px;
+      padding: 3px 10px;
       border-radius: 999px;
-      background: rgba(56, 189, 248, 0.16);
+      background: rgba(34, 211, 238, 0.16);
       color: var(--cyan);
+      border: 1px solid rgba(34, 211, 238, 0.3);
     }
 
-    .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
-
-    .stat-box {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 13px;
+    .xp-box { width: 100%; }
+    .xp-labels {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--text-secondary);
+      font-weight: 600;
+      margin-bottom: 6px;
     }
 
-    .stat-val { font-size: 20px; font-weight: 800; margin-bottom: 2px; }
-    .stat-lbl { font-size: 12px; color: var(--muted); }
-
-    .weekly-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 14px;
-      margin-bottom: 12px;
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
     }
 
+    .stat-box { padding: 14px; }
+    .stat-val { font-size: 21px; font-weight: 800; margin-bottom: 2px; }
+    .stat-lbl { font-size: 12px; color: var(--text-secondary); }
+
+    .profile-two-col {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+
+    .weekly-card { padding: 16px; }
     .weekly-bars {
       display: grid;
       grid-template-columns: repeat(7, 1fr);
       gap: 8px;
       align-items: end;
-      height: 110px;
+      height: 115px;
       margin-top: 10px;
     }
 
-    .w-col {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: flex-end;
-      height: 100%;
-      gap: 4px;
-    }
-
-    .w-val { font-size: 10px; color: var(--muted); font-weight: 600; }
-
+    .w-col { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; gap: 4px; }
+    .w-val { font-size: 10px; color: var(--text-secondary); font-weight: 600; }
     .w-bar {
       width: 100%;
-      max-width: 24px;
+      max-width: 26px;
       min-height: 6px;
       border-radius: 7px;
-      background: linear-gradient(180deg, var(--cyan), rgba(56, 189, 248, 0.25));
+      background: var(--grad-cyan-blue);
       transition: height 0.4s ease;
     }
+    .w-bar.today { background: var(--grad-gold-orange); }
+    .w-lbl { font-size: 11px; color: var(--text-secondary); font-weight: 700; }
 
-    .w-bar.today { background: linear-gradient(180deg, var(--accent), rgba(251, 191, 36, 0.35)); }
-    .w-lbl { font-size: 11px; color: var(--muted); font-weight: 700; }
+    /* Achievements */
+    .achievements-card { padding: 16px; }
+    .ach-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+    .ach-item {
+      background: rgba(9, 13, 25, 0.55);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 10px 6px;
+      text-align: center;
+      opacity: 0.45;
+      transition: all 0.2s;
+    }
+    .ach-item.unlocked {
+      opacity: 1;
+      border-color: rgba(251, 191, 36, 0.4);
+      background: linear-gradient(135deg, rgba(251, 191, 36, 0.12), rgba(59, 130, 246, 0.08));
+    }
+    .ach-icon { font-size: 22px; margin-bottom: 4px; }
+    .ach-title { font-size: 11px; font-weight: 700; line-height: 1.2; }
 
-    .action-row { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin-bottom: 12px; }
+    .action-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
 
     .share-btn, .story-btn {
       padding: 12px 10px;
       border-radius: 14px;
       font-weight: 700;
-      font-size: 12px;
+      font-size: 13px;
       cursor: pointer;
+      transition: transform 0.15s;
     }
-
-    .share-btn {
-      border: 1px solid rgba(251, 191, 36, 0.4);
-      background: rgba(251, 191, 36, 0.12);
-      color: var(--accent);
-    }
-
-    .story-btn {
-      border: 1px solid rgba(56, 189, 248, 0.4);
-      background: rgba(56, 189, 248, 0.12);
-      color: var(--cyan);
-    }
+    .share-btn:active, .story-btn:active { transform: scale(0.97); }
+    .share-btn { border: 1px solid rgba(251, 191, 36, 0.4); background: rgba(251, 191, 36, 0.12); color: var(--gold); }
+    .story-btn { border: 1px solid rgba(34, 211, 238, 0.4); background: rgba(34, 211, 238, 0.12); color: var(--cyan); }
 
     .toggle-row {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 15px;
-      padding: 13px 14px;
+      padding: 13px 16px;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -702,18 +853,16 @@
       font-weight: 600;
     }
 
-    .shop-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-
-    .shop-item {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 13px;
-      text-align: center;
+    .shop-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
     }
 
+    .shop-item { padding: 14px; text-align: center; transition: transform 0.15s; }
+    .shop-item:hover { transform: translateY(-2px); }
     .shop-preview { font-size: 28px; margin-bottom: 6px; }
-    .shop-name { font-size: 13px; font-weight: 700; margin-bottom: 9px; }
+    .shop-name { font-size: 13px; font-weight: 700; margin-bottom: 10px; }
 
     .shop-btn {
       width: 100%;
@@ -723,17 +872,36 @@
       font-size: 12px;
       font-weight: 700;
       cursor: pointer;
-      background: var(--surface-2);
+      background: rgba(255, 255, 255, 0.08);
       color: var(--text);
     }
-
     .shop-btn.equipped {
-      background: rgba(52, 211, 153, 0.18);
+      background: rgba(52, 211, 153, 0.16);
       color: var(--success);
-      border: 1px solid rgba(52, 211, 153, 0.3);
+      border: 1px solid rgba(52, 211, 153, 0.35);
     }
 
-    /* Modals */
+    /* Toast & Modals */
+    .cheer-toast {
+      position: fixed;
+      top: 18px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-24px);
+      background: rgba(20, 27, 46, 0.96);
+      border: 1px solid rgba(251, 191, 36, 0.5);
+      color: var(--text);
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.28s ease;
+      z-index: 80;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.5);
+    }
+    .cheer-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -743,20 +911,20 @@
       align-items: center;
       justify-content: center;
       padding: 20px;
-      z-index: 50;
+      z-index: 60;
     }
     .modal-backdrop.open { display: flex; }
 
     .modal-box {
-      background: var(--surface-solid);
+      background: var(--card-solid);
       border: 1px solid var(--border);
       border-radius: 22px;
       padding: 20px;
       width: 100%;
       max-width: 360px;
       text-align: center;
+      animation: panelIn 0.2s ease;
     }
-
     .modal-box h3 { font-size: 16px; font-weight: 800; margin-bottom: 12px; }
     .modal-box img { width: 100%; border-radius: 14px; margin-bottom: 12px; border: 1px solid var(--border); }
 
@@ -765,210 +933,382 @@
       padding: 9px 14px;
       border-radius: 11px;
       border: 1px solid var(--border);
-      background: var(--surface-2);
+      background: rgba(255, 255, 255, 0.06);
       color: var(--text);
       font-weight: 700;
       font-size: 13px;
       cursor: pointer;
     }
 
-    /* Bottom Nav */
+    /* Mobile Floating Bottom Nav */
     .bottom-nav {
       position: fixed;
       bottom: 12px;
-      left: 16px;
-      right: 16px;
-      max-width: 448px;
+      left: 14px;
+      right: 14px;
+      max-width: 460px;
       margin: 0 auto;
-      background: rgba(15, 23, 46, 0.88);
-      backdrop-filter: blur(16px);
+      background: rgba(15, 23, 42, 0.9);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
       border: 1px solid var(--border);
-      border-radius: 20px;
+      border-radius: 22px;
       display: flex;
       justify-content: space-around;
-      padding: 9px 8px;
-      z-index: 20;
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+      padding: 7px 8px;
+      z-index: 30;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.5);
     }
 
     .nav-btn {
       background: none;
       border: none;
-      color: var(--muted);
+      color: var(--text-secondary);
       font-size: 11px;
       font-weight: 700;
       display: flex;
       flex-direction: column;
       align-items: center;
       gap: 3px;
-      padding: 4px 16px;
-      border-radius: 12px;
+      padding: 6px 18px;
+      border-radius: 15px;
       cursor: pointer;
+      transition: all 0.22s ease;
+    }
+    .nav-btn svg { width: 20px; height: 20px; stroke-width: 2; }
+    .nav-btn.active {
+      color: #fff;
+      background: var(--grad-blue-purple);
+      box-shadow: 0 6px 16px rgba(59, 130, 246, 0.35);
     }
 
-    .nav-btn span { font-size: 19px; }
-    .nav-btn.active { color: var(--cyan); background: rgba(56, 189, 248, 0.12); }
+    /* Desktop & Tablet Responsive */
+    @media (min-width: 768px) {
+      .bottom-nav { display: none; }
+      .topbar { display: none; }
+
+      .sidebar {
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        width: 248px;
+        flex: 0 0 248px;
+        background: rgba(15, 23, 42, 0.82);
+        backdrop-filter: blur(20px);
+        border-right: 1px solid var(--border);
+        padding: 22px 16px;
+        position: sticky;
+        top: 0;
+        height: 100vh;
+      }
+
+      .sidebar-nav {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        margin-top: 28px;
+      }
+
+      .side-nav-btn {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 12px 14px;
+        border-radius: 14px;
+        border: none;
+        background: transparent;
+        color: var(--text-secondary);
+        font-size: 14px;
+        font-weight: 700;
+        cursor: pointer;
+        transition: all 0.2s;
+        text-align: left;
+      }
+      .side-nav-btn:hover { background: rgba(255, 255, 255, 0.04); color: var(--text); }
+      .side-nav-btn.active {
+        background: var(--grad-blue-purple);
+        color: #fff;
+        box-shadow: 0 8px 20px rgba(59, 130, 246, 0.3);
+      }
+      .side-nav-btn svg { width: 20px; height: 20px; }
+
+      .sidebar-footer {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        padding: 12px;
+      }
+
+      .main-area {
+        padding: 26px 28px 40px;
+      }
+
+      .xona-grid {
+        grid-template-columns: 1.15fr 0.85fr;
+        align-items: start;
+        gap: 18px;
+      }
+
+      .stats-grid { grid-template-columns: repeat(4, 1fr); }
+      .profile-two-col { grid-template-columns: 1fr 1fr; }
+      .shop-grid { grid-template-columns: repeat(4, 1fr); }
+    }
   </style>
 </head>
 <body>
   <div class="cheer-toast" id="cheerToast"></div>
 
-  <div class="container">
-    <div class="topbar">
-      <div class="brand">
-        <div class="brand-icon">📚</div>
-        <div>
-          <h1>BirgaO‘qi</h1>
-          <p id="greeting">Virtual kutubxona</p>
-        </div>
-      </div>
-      <div class="points-pill">🪙 <span id="userPoints">0</span></div>
-    </div>
-
-    <!-- TAB 1: ROOMS & TIMER -->
-    <section id="tab-rooms" class="tab-panel active">
-      <div class="goal-card" id="openGoalModal">
-        <div class="goal-top">
-          <span>🎯 Bugungi maqsad: <strong id="goalLabel">0 / 60 daq</strong></span>
-          <span id="goalPercent" style="color:var(--cyan);">0%</span>
-        </div>
-        <div class="goal-track"><div class="goal-fill" id="goalFill"></div></div>
-      </div>
-
-      <div class="rooms-bar" id="roomsList"></div>
-
-      <div class="timer-card">
-        <div class="room-header-row">
-          <div class="room-subtitle" id="activeRoomDesc">Xona tanlanmoqda...</div>
-          <button class="invite-mini-btn" id="inviteRoomBtn" style="display:none;">🔗 Taklif qilish</button>
-        </div>
-
-        <input
-          type="text"
-          id="studyTaskInput"
-          class="task-input"
-          maxlength="60"
-          placeholder="✍️ Hozir nima o‘qiysiz? (masalan: IELTS Reading)"
-        />
-
-        <div class="ring-wrap">
-          <svg viewBox="0 0 196 196">
-            <defs>
-              <linearGradient id="timerGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-                <stop offset="0%" stop-color="#38bdf8" />
-                <stop offset="50%" stop-color="#818cf8" />
-                <stop offset="100%" stop-color="#fbbf24" />
-              </linearGradient>
-            </defs>
-            <circle class="ring-bg" cx="98" cy="98" r="86"></circle>
-            <circle class="ring-progress" id="ringProgress" cx="98" cy="98" r="86"></circle>
-          </svg>
-          <div class="timer-center">
-            <div class="timer-digits" id="timerDisplay">25:00</div>
-            <div class="timer-status" id="timerStatus">Boshlashga tayyor</div>
+  <div class="app-shell">
+    <!-- Desktop Sidebar -->
+    <aside class="sidebar">
+      <div>
+        <div class="brand">
+          <div class="brand-icon">📚</div>
+          <div class="brand-text">
+            <h1>BirgaO‘qi</h1>
+            <p>Virtual Kutubxona</p>
           </div>
         </div>
 
-        <div class="bonus-chip" id="teamBonusChip">⚡ Jamoaviy +20% ball bonusi faol</div>
-
-        <div class="presets">
-          <button class="preset-btn" data-mins="15">15 daq</button>
-          <button class="preset-btn active" data-mins="25">25 daq</button>
-          <button class="preset-btn" data-mins="50">50 daq</button>
-        </div>
-
-        <div class="ambient-row">
-          <button class="ambient-btn active" data-sound="off">🔇 O‘chiq</button>
-          <button class="ambient-btn" data-sound="rain">🌧 Yomg‘ir</button>
-          <button class="ambient-btn" data-sound="fire">🔥 Kamin</button>
-          <button class="ambient-btn" data-sound="ocean">🌊 Okean</button>
-        </div>
-
-        <button class="main-btn btn-start" id="toggleTimerBtn">Fokusni boshlash</button>
-        <button class="main-btn btn-break" id="startBreakBtn" style="display:none;">☕ 5 daqiqa tanaffus</button>
-        <div class="shield-note">🛡 Fokus nazorati: ilovadan 15+ soniya chiqsangiz sessiya bekor bo‘ladi</div>
+        <nav class="sidebar-nav">
+          <button class="side-nav-btn active" data-tab="tab-rooms">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
+            Xona va Taymer
+          </button>
+          <button class="side-nav-btn" data-tab="tab-leaderboard">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4z"/><path d="M7 6H4v2a3 3 0 0 0 3 3M17 6h3v2a3 3 0 0 1-3 3"/></svg>
+            Reyting
+          </button>
+          <button class="side-nav-btn" data-tab="tab-profile">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 4-6 8-6s8 2 8 6"/></svg>
+            Profil va Do‘kon
+          </button>
+        </nav>
       </div>
 
-      <!-- Mini To-Do -->
-      <div class="todo-card">
-        <div class="section-title" style="margin-bottom:8px;">
-          <span>📝 Sessiya vazifalari</span>
-        </div>
-        <div class="todo-add-row">
-          <input type="text" id="todoInput" class="todo-input" maxlength="50" placeholder="Yangi vazifa qo‘shish..." />
-          <button class="todo-add-btn" id="addTodoBtn">+</button>
-        </div>
-        <div class="todo-list" id="todoList"></div>
+      <div class="sidebar-footer">
+        <div style="font-size:13px;font-weight:700;margin-bottom:4px;" id="sideUserName">Talaba</div>
+        <div class="coin-pill" style="width:100%;justify-content:center;">🪙 <span id="sideUserPoints">0</span> ball</div>
       </div>
+    </aside>
 
-      <div class="section-title">
-        <span>Xonadagi hamrohlar</span>
-        <span id="roomCountLabel">0 kishi</span>
-      </div>
-      <div class="card-list" id="roomMembersList"></div>
-    </section>
-
-    <!-- TAB 2: LEADERBOARD -->
-    <section id="tab-leaderboard" class="tab-panel">
-      <div class="segment">
-        <button class="seg-btn active" data-period="today">Bugun</button>
-        <button class="seg-btn" data-period="all">Umumiy</button>
-      </div>
-      <div class="card-list" id="leaderboardList"></div>
-    </section>
-
-    <!-- TAB 3: PROFILE & SHOP -->
-    <section id="tab-profile" class="tab-panel">
-      <div class="profile-hero">
-        <div class="avatar" id="heroAvatar">T</div>
-        <div>
-          <div class="user-name" id="heroName" style="font-size:17px;">Talaba</div>
-          <div class="level-badge" id="heroLevel">🌱 Boshlang‘ich</div>
+    <main class="main-area">
+      <!-- Mobile Topbar -->
+      <header class="topbar">
+        <div class="brand">
+          <div class="brand-icon">📚</div>
+          <div class="brand-text">
+            <h1>BirgaO‘qi</h1>
+            <p id="greeting">Virtual kutubxona</p>
+          </div>
         </div>
-      </div>
+        <div class="coin-pill">🪙 <span id="userPoints">0</span></div>
+      </header>
 
-      <div class="stats-grid">
-        <div class="stat-box">
-          <div class="stat-val" id="statTodayMins">0 daq</div>
-          <div class="stat-lbl">Bugungi fokus</div>
-        </div>
-        <div class="stat-box">
-          <div class="stat-val" id="statTotalMins">0 daq</div>
-          <div class="stat-lbl">Umumiy o‘qish</div>
-        </div>
-        <div class="stat-box">
-          <div class="stat-val" id="statSessions">0 ta</div>
-          <div class="stat-lbl">Sessiyalar</div>
-        </div>
-        <div class="stat-box">
-          <div class="stat-val" id="statStreak">0 kun</div>
-          <div class="stat-lbl">🔥 Streak</div>
-        </div>
-      </div>
+      <!-- TAB 1: XONA -->
+      <section id="tab-rooms" class="tab-panel active">
+        <div class="rooms-bar" id="roomsList"></div>
 
-      <div class="weekly-card">
-        <div class="section-title" style="margin-bottom:0;">
-          <span>📊 Oxirgi 7 kunlik faollik</span>
+        <div class="xona-grid">
+          <!-- Center Focus Timer -->
+          <div class="glass-card timer-card">
+            <div class="room-header-row">
+              <div class="room-subtitle" id="activeRoomDesc">Xona tanlanmoqda...</div>
+              <button class="invite-mini-btn" id="inviteRoomBtn" style="display:none;">🔗 Taklif qilish</button>
+            </div>
+
+            <input
+              type="text"
+              id="studyTaskInput"
+              class="task-input"
+              maxlength="60"
+              placeholder="✍️ Hozir nima o‘qiysiz? (masalan: IELTS Reading)"
+            />
+
+            <div class="ring-wrap">
+              <div class="ring-halo"></div>
+              <svg viewBox="0 0 224 224">
+                <defs>
+                  <linearGradient id="timerGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#22D3EE" />
+                    <stop offset="50%" stop-color="#3B82F6" />
+                    <stop offset="100%" stop-color="#8B5CF6" />
+                  </linearGradient>
+                </defs>
+                <circle class="ring-bg" cx="112" cy="112" r="98"></circle>
+                <circle class="ring-progress" id="ringProgress" cx="112" cy="112" r="98"></circle>
+              </svg>
+              <div class="timer-center">
+                <div class="timer-digits" id="timerDisplay">25:00</div>
+                <div class="timer-status" id="timerStatus">Boshlashga tayyor</div>
+              </div>
+            </div>
+
+            <div class="bonus-chip" id="teamBonusChip">⚡ Jamoaviy +20% ball bonusi faol</div>
+
+            <div class="presets">
+              <button class="preset-btn" data-mins="15">15 daq</button>
+              <button class="preset-btn active" data-mins="25">25 daq</button>
+              <button class="preset-btn" data-mins="50">50 daq</button>
+            </div>
+
+            <div class="ambient-row">
+              <button class="ambient-btn active" data-sound="off">🔇 O‘chiq</button>
+              <button class="ambient-btn" data-sound="rain">🌧 Yomg‘ir</button>
+              <button class="ambient-btn" data-sound="fire">🔥 Kamin</button>
+              <button class="ambient-btn" data-sound="ocean">🌊 Okean</button>
+            </div>
+
+            <button class="main-btn btn-start" id="toggleTimerBtn">Fokusni boshlash</button>
+            <button class="main-btn btn-break" id="startBreakBtn" style="display:none;">☕ 5 daqiqa tanaffus</button>
+            <div class="shield-note">🛡 Fokus nazorati: ilovadan 15+ soniya chiqsangiz sessiya bekor bo‘ladi</div>
+          </div>
+
+          <!-- Right / Bottom Stack -->
+          <div class="xona-side">
+            <div class="glass-card goal-card" id="openGoalModal">
+              <div class="goal-top">
+                <span>🎯 Kunlik maqsad: <strong id="goalLabel">0 / 60 daq</strong></span>
+                <span id="goalPercent" style="color:var(--cyan);">0%</span>
+              </div>
+              <div class="progress-track"><div class="progress-fill" id="goalFill"></div></div>
+            </div>
+
+            <div class="glass-card todo-card">
+              <div class="section-title">
+                <span>📝 Sessiya vazifalari</span>
+              </div>
+              <div class="todo-add-row">
+                <input type="text" id="todoInput" class="todo-input" maxlength="50" placeholder="Yangi vazifa qo‘shish..." />
+                <button class="todo-add-btn" id="addTodoBtn">+</button>
+              </div>
+              <div class="todo-list" id="todoList"></div>
+            </div>
+
+            <div class="glass-card members-card">
+              <div class="section-title">
+                <span>👥 Xonadagi hamrohlar</span>
+                <span id="roomCountLabel">0 kishi</span>
+              </div>
+              <div class="card-list" id="roomMembersList"></div>
+            </div>
+          </div>
         </div>
-        <div class="weekly-bars" id="weeklyBars"></div>
-      </div>
+      </section>
 
-      <div class="action-row">
-        <button class="share-btn" id="shareStatsBtn">📤 Matn ulashish</button>
-        <button class="story-btn" id="storyCardBtn">🖼 Story kartasi</button>
-      </div>
+      <!-- TAB 2: REYTING -->
+      <section id="tab-leaderboard" class="tab-panel">
+        <div class="segment">
+          <button class="seg-btn active" data-period="today">Bugun</button>
+          <button class="seg-btn" data-period="all">Umumiy</button>
+        </div>
 
-      <div class="toggle-row">
-        <span>🔔 Kechki streak eslatmalari (20:00)</span>
-        <input type="checkbox" id="reminderToggle" checked style="width:18px;height:18px;accent-color:#38bdf8;" />
-      </div>
+        <div class="glass-card my-rank-banner" id="myRankBanner" style="display:none;">
+          <div>
+            <div style="font-size:12px;color:var(--text-secondary);">Sizning o‘rningiz</div>
+            <div style="font-size:16px;font-weight:800;" id="myRankText">#—</div>
+          </div>
+          <div class="live-badge" id="myRankMins">0 daq</div>
+        </div>
 
-      <div class="section-title">
-        <span>Profil bezaklari do‘koni</span>
-      </div>
-      <div class="shop-grid" id="shopGrid"></div>
-    </section>
+        <div class="podium-grid" id="podiumGrid"></div>
+        <div class="card-list" id="leaderboardList"></div>
+      </section>
+
+      <!-- TAB 3: PROFIL -->
+      <section id="tab-profile" class="tab-panel">
+        <div class="glass-card profile-hero">
+          <div class="hero-top">
+            <div class="hero-user">
+              <div class="avatar" id="heroAvatar">T</div>
+              <div style="min-width:0;">
+                <div class="user-name" id="heroName" style="font-size:18px;">Talaba</div>
+                <div class="level-badge" id="heroLevel">🌱 Level 1 • Boshlang‘ich</div>
+              </div>
+            </div>
+            <div class="coin-pill">🪙 <span id="heroCoins">0</span></div>
+          </div>
+
+          <div class="xp-box">
+            <div class="xp-labels">
+              <span id="xpLabel">0 XP</span>
+              <span id="xpNextLabel">Keyingi daraja: 1500 XP</span>
+            </div>
+            <div class="progress-track">
+              <div class="progress-fill" id="xpFill" style="background:var(--grad-blue-purple);"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="stats-grid">
+          <div class="glass-card stat-box">
+            <div class="stat-val" id="statTodayMins">0 daq</div>
+            <div class="stat-lbl">Bugungi fokus</div>
+          </div>
+          <div class="glass-card stat-box">
+            <div class="stat-val" id="statTotalMins">0 daq</div>
+            <div class="stat-lbl">Umumiy o‘qish</div>
+          </div>
+          <div class="glass-card stat-box">
+            <div class="stat-val" id="statSessions">0 ta</div>
+            <div class="stat-lbl">Sessiyalar</div>
+          </div>
+          <div class="glass-card stat-box">
+            <div class="stat-val" id="statStreak">0 kun</div>
+            <div class="stat-lbl">🔥 Streak</div>
+          </div>
+        </div>
+
+        <div class="profile-two-col">
+          <div class="glass-card weekly-card">
+            <div class="section-title" style="margin-bottom:0;">
+              <span>📊 Oxirgi 7 kunlik faollik</span>
+            </div>
+            <div class="weekly-bars" id="weeklyBars"></div>
+          </div>
+
+          <div class="glass-card achievements-card">
+            <div class="section-title">
+              <span>🏅 Yutuqlar</span>
+              <span id="achCountLabel">0/6</span>
+            </div>
+            <div class="ach-grid" id="achievementsGrid"></div>
+          </div>
+        </div>
+
+        <div class="action-row">
+          <button class="share-btn" id="shareStatsBtn">📤 Matn ulashish</button>
+          <button class="story-btn" id="storyCardBtn">🖼 Story kartasi</button>
+        </div>
+
+        <div class="glass-card toggle-row">
+          <span>🔔 Kechki streak eslatmalari (20:00)</span>
+          <input type="checkbox" id="reminderToggle" checked style="width:18px;height:18px;accent-color:#3B82F6;" />
+        </div>
+
+        <div class="section-title">
+          <span>🎨 Profil bezaklari do‘koni</span>
+        </div>
+        <div class="shop-grid" id="shopGrid"></div>
+      </section>
+    </main>
   </div>
+
+  <!-- Mobile Bottom Nav -->
+  <nav class="bottom-nav">
+    <button class="nav-btn active" data-tab="tab-rooms">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
+      Xona
+    </button>
+    <button class="nav-btn" data-tab="tab-leaderboard">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4z"/><path d="M7 6H4v2a3 3 0 0 0 3 3M17 6h3v2a3 3 0 0 1-3 3"/></svg>
+      Reyting
+    </button>
+    <button class="nav-btn" data-tab="tab-profile">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 4-6 8-6s8 2 8 6"/></svg>
+      Profil
+    </button>
+  </nav>
 
   <!-- Create Private Room Modal -->
   <div class="modal-backdrop" id="createRoomModal">
@@ -997,7 +1337,7 @@
     </div>
   </div>
 
-  <!-- Story Card Preview Modal -->
+  <!-- Story Card Modal -->
   <div class="modal-backdrop" id="storyModal">
     <div class="modal-box">
       <h3>🖼 Story uchun natija kartangiz</h3>
@@ -1009,19 +1349,13 @@
     </div>
   </div>
 
-  <nav class="bottom-nav">
-    <button class="nav-btn active" data-tab="tab-rooms"><span>⏱</span>Xona</button>
-    <button class="nav-btn" data-tab="tab-leaderboard"><span>🏆</span>Reyting</button>
-    <button class="nav-btn" data-tab="tab-profile"><span>🎨</span>Profil</button>
-  </nav>
-
   <script>
     const tg = window.Telegram?.WebApp;
     if (tg) {
       tg.ready();
       tg.expand();
-      if (tg.setHeaderColor) tg.setHeaderColor('#070b18');
-      if (tg.setBackgroundColor) tg.setBackgroundColor('#070b18');
+      if (tg.setHeaderColor) tg.setHeaderColor('#090D19');
+      if (tg.setBackgroundColor) tg.setBackgroundColor('#090D19');
     }
 
     function haptic(type = 'light') {
@@ -1030,7 +1364,7 @@
 
     const initData = tg?.initData || '';
     const startParam = tg?.initDataUnsafe?.start_param || new URLSearchParams(location.search).get('room') || '';
-    const CIRCUMFERENCE = 2 * Math.PI * 86;
+    const CIRCUMFERENCE = 2 * Math.PI * 98;
 
     let state = {
       user: null,
@@ -1130,14 +1464,8 @@
         b.classList.toggle('active', b.dataset.sound === type);
       });
 
-      if (ambientSource) {
-        try { ambientSource.stop(); } catch (_) {}
-        ambientSource = null;
-      }
-      if (ambientCtx) {
-        try { ambientCtx.close(); } catch (_) {}
-        ambientCtx = null;
-      }
+      if (ambientSource) { try { ambientSource.stop(); } catch (_) {} ambientSource = null; }
+      if (ambientCtx) { try { ambientCtx.close(); } catch (_) {} ambientCtx = null; }
       if (type === 'off') return;
 
       try {
@@ -1190,11 +1518,12 @@
       } catch (_) {}
     }
 
-    function getUserLevel(mins) {
-      if (mins >= 1500) return '👑 Kutubxona Afsonasi';
-      if (mins >= 600) return '⚡ Fokus Ustasi';
-      if (mins >= 150) return '📚 Tirishqoq Talaba';
-      return '🌱 Boshlang‘ich';
+    function getLevelInfo(totalMins) {
+      const xp = totalMins * 10;
+      if (xp >= 15000) return { label: '👑 Level 4 • Kutubxona Afsonasi', xp, nextXp: 15000, pct: 100 };
+      if (xp >= 6000) return { label: '⚡ Level 3 • Fokus Ustasi', xp, nextXp: 15000, pct: Math.round(((xp - 6000) / 9000) * 100) };
+      if (xp >= 1500) return { label: '📚 Level 2 • Tirishqoq Talaba', xp, nextXp: 6000, pct: Math.round(((xp - 1500) / 4500) * 100) };
+      return { label: '🌱 Level 1 • Boshlang‘ich', xp, nextXp: 1500, pct: Math.round((xp / 1500) * 100) };
     }
 
     function renderUserHeader() {
@@ -1202,6 +1531,9 @@
       const badge = state.user.active_badge !== 'none' ? ` ${state.user.active_badge}` : '';
       document.getElementById('greeting').textContent = `${state.user.first_name}${badge}`;
       document.getElementById('userPoints').textContent = state.user.points;
+      document.getElementById('sideUserName').textContent = `${state.user.first_name}${badge}`;
+      document.getElementById('sideUserPoints').textContent = state.user.points;
+      document.getElementById('heroCoins').textContent = state.user.points;
 
       const goal = state.user.daily_goal_minutes || 60;
       const pct = Math.min(100, Math.round((state.todayStats.minutes / goal) * 100));
@@ -1213,14 +1545,21 @@
       heroAvatar.textContent = (state.user.first_name || 'T')[0].toUpperCase();
       heroAvatar.className = `avatar ${state.user.active_frame !== 'default' ? `frame-${state.user.active_frame}` : ''}`;
       document.getElementById('heroName').textContent = `${state.user.first_name}${badge}`;
-      document.getElementById('heroLevel').textContent = getUserLevel(state.user.total_minutes);
+
+      const lvl = getLevelInfo(state.user.total_minutes);
+      document.getElementById('heroLevel').textContent = lvl.label;
+      document.getElementById('xpLabel').textContent = `${lvl.xp} XP`;
+      document.getElementById('xpNextLabel').textContent = lvl.pct === 100 ? 'Maksimal daraja!' : `Keyingi daraja: ${lvl.nextXp} XP`;
+      document.getElementById('xpFill').style.width = `${lvl.pct}%`;
 
       document.getElementById('statTodayMins').textContent = `${state.todayStats.minutes} daq`;
       document.getElementById('statTotalMins').textContent = `${state.user.total_minutes} daq`;
       document.getElementById('statSessions').textContent = `${state.user.sessions_completed} ta`;
       document.getElementById('statStreak').textContent = `${state.user.streak_days} kun`;
       document.getElementById('reminderToggle').checked = Boolean(state.user.reminders_enabled);
+
       renderWeeklyChart();
+      renderAchievements();
     }
 
     function renderWeeklyChart() {
@@ -1229,15 +1568,38 @@
       const maxMins = Math.max(30, ...state.weeklyStats.map((d) => d.minutes));
       container.innerHTML = '';
       state.weeklyStats.forEach((d, idx) => {
-        const heightPct = Math.max(6, Math.round((d.minutes / maxMins) * 75));
+        const heightPx = Math.max(6, Math.round((d.minutes / maxMins) * 76));
         const col = document.createElement('div');
         col.className = 'w-col';
         col.innerHTML = `
           <div class="w-val">${d.minutes || ''}</div>
-          <div class="w-bar ${idx === state.weeklyStats.length - 1 ? 'today' : ''}" style="height:${heightPct}px"></div>
+          <div class="w-bar ${idx === state.weeklyStats.length - 1 ? 'today' : ''}" style="height:${heightPx}px"></div>
           <div class="w-lbl">${d.label}</div>
         `;
         container.appendChild(col);
+      });
+    }
+
+    function renderAchievements() {
+      if (!state.user) return;
+      const achs = [
+        { icon: '🚀', title: 'Ilk Qadam', ok: state.user.sessions_completed >= 1 },
+        { icon: '⏱', title: '1 Soat Fokus', ok: state.user.total_minutes >= 60 },
+        { icon: '🔥', title: '3 Kun Streak', ok: state.user.streak_days >= 3 },
+        { icon: '🎯', title: 'Kunlik Maqsad', ok: state.todayStats.minutes >= (state.user.daily_goal_minutes || 60) },
+        { icon: '🎨', title: 'Ilk Bezak', ok: (state.user.unlocked_items || []).length > 2 },
+        { icon: '👑', title: '10 Soat Ustasi', ok: state.user.total_minutes >= 600 },
+      ];
+      const unlockedCount = achs.filter((a) => a.ok).length;
+      document.getElementById('achCountLabel').textContent = `${unlockedCount}/${achs.length}`;
+
+      const grid = document.getElementById('achievementsGrid');
+      grid.innerHTML = '';
+      achs.forEach((a) => {
+        const div = document.createElement('div');
+        div.className = `ach-item ${a.ok ? 'unlocked' : ''}`;
+        div.innerHTML = `<div class="ach-icon">${a.icon}</div><div class="ach-title">${a.title}</div>`;
+        grid.appendChild(div);
       });
     }
 
@@ -1245,15 +1607,19 @@
       localStorage.setItem('birgaoqi_todos', JSON.stringify(state.todos));
       const list = document.getElementById('todoList');
       list.innerHTML = '';
+      if (!state.todos.length) {
+        list.innerHTML = '<div style="font-size:12px;color:var(--text-secondary);">Hozircha vazifa qo‘shilmagan.</div>';
+        return;
+      }
       state.todos.forEach((t, idx) => {
         const item = document.createElement('div');
         item.className = `todo-item ${t.done ? 'done' : ''}`;
         item.innerHTML = `
           <div class="todo-left">
-            <input type="checkbox" ${t.done ? 'checked' : ''} style="accent-color:#34d399;" />
+            <input type="checkbox" ${t.done ? 'checked' : ''} style="accent-color:#34D399;" />
             <span>${t.text}</span>
           </div>
-          <button class="todo-del">×</button>
+          <button class="todo-del" aria-label="O‘chirish">×</button>
         `;
         item.querySelector('.todo-left').onclick = () => {
           haptic('light');
@@ -1336,8 +1702,8 @@
         }
 
         const cheersHtml = !isSelf
-          ? `<button class="cheer-btn" data-uid="${m.telegram_id}" data-emoji="👏">👏</button>
-             <button class="cheer-btn" data-uid="${m.telegram_id}" data-emoji="🔥">🔥</button>`
+          ? `<button class="cheer-btn" data-uid="${m.telegram_id}" data-emoji="👏" aria-label="Qarsak">👏</button>
+             <button class="cheer-btn" data-uid="${m.telegram_id}" data-emoji="🔥" aria-label="Olov">🔥</button>`
           : '';
 
         const row = document.createElement('div');
@@ -1433,7 +1799,7 @@
         renderShop();
         sendPresence();
         const bonusNote = res.hasTeamBonus ? ' (+20% jamoaviy bonus!)' : '';
-        showAlert(`🎉 Barakalla! +${res.pointsEarned} ball qo‘shildi${bonusNote}`);
+        showCheerToast(`🎉 +${res.pointsEarned} ball qo‘shildi${bonusNote}`);
       } catch (err) {
         showAlert(err.message);
       }
@@ -1501,27 +1867,74 @@
     });
 
     async function loadLeaderboard() {
+      const podium = document.getElementById('podiumGrid');
       const list = document.getElementById('leaderboardList');
+      const myBanner = document.getElementById('myRankBanner');
+      podium.innerHTML = '';
       list.innerHTML = '<div class="user-row"><span class="user-meta">Yuklanmoqda...</span></div>';
+      myBanner.style.display = 'none';
+
       try {
         const data = await api(`/api/leaderboard?period=${state.leaderboardPeriod}`);
-        if (!data.leaderboard.length) {
-          list.innerHTML = '<div class="user-row"><span class="user-meta">Hozircha natijalar yo‘q.</span></div>';
+        const rows = data.leaderboard || [];
+        if (!rows.length) {
+          list.innerHTML = '<div class="user-row"><span class="user-meta">Hozircha natijalar yo‘q. Birinchi bo‘lib sessiya tugating!</span></div>';
           return;
         }
+
+        // Find current user's rank
+        if (state.user) {
+          const myIdx = rows.findIndex((r) => Number(r.telegram_id) === Number(state.user.telegram_id));
+          myBanner.style.display = 'flex';
+          if (myIdx !== -1) {
+            document.getElementById('myRankText').textContent = `#${myIdx + 1} • ${state.user.first_name}`;
+            document.getElementById('myRankMins').textContent = `${rows[myIdx].minutes} daq`;
+          } else {
+            document.getElementById('myRankText').textContent = 'Top 30 dan tashqarida';
+            document.getElementById('myRankMins').textContent = `${state.leaderboardPeriod === 'today' ? state.todayStats.minutes : state.user.total_minutes} daq`;
+          }
+        }
+
+        // Top 3 Podium (2nd, 1st, 3rd order)
+        const top3 = rows.slice(0, 3);
+        const podiumOrder = [
+          { idx: 1, medal: '🥈', cls: 'podium-2' },
+          { idx: 0, medal: '🥇', cls: 'podium-1' },
+          { idx: 2, medal: '🥉', cls: 'podium-3' },
+        ];
+        podiumOrder.forEach(({ idx, medal, cls }) => {
+          const u = top3[idx];
+          if (!u) return;
+          const badge = u.active_badge && u.active_badge !== 'none' ? ` ${u.active_badge}` : '';
+          const frameClass = u.active_frame && u.active_frame !== 'default' ? `frame-${u.active_frame}` : '';
+          const card = document.createElement('div');
+          card.className = `glass-card podium-card ${cls}`;
+          card.innerHTML = `
+            <div class="podium-rank">${medal}</div>
+            <div class="avatar ${frameClass}">${(u.first_name || 'T')[0].toUpperCase()}</div>
+            <div class="podium-name">${u.first_name}${badge}</div>
+            <div class="podium-mins">${u.minutes} daq</div>
+            <div class="podium-xp">${u.minutes * 10} XP</div>
+          `;
+          podium.appendChild(card);
+        });
+
+        // Remaining users (#4+)
         list.innerHTML = '';
-        data.leaderboard.forEach((u, idx) => {
-          const rank = idx === 0 ? '🥇' : idx === 1 ? '🥈' : idx === 2 ? '🥉' : `${idx + 1}.`;
-          const topClass = idx === 0 ? 'top-1' : idx === 1 ? 'top-2' : idx === 2 ? 'top-3' : '';
+        rows.slice(3).forEach((u, i) => {
+          const rank = i + 4;
           const badge = u.active_badge && u.active_badge !== 'none' ? ` ${u.active_badge}` : '';
           const frameClass = u.active_frame && u.active_frame !== 'default' ? `frame-${u.active_frame}` : '';
           const row = document.createElement('div');
-          row.className = `user-row ${topClass}`;
+          row.className = 'user-row';
           row.innerHTML = `
             <div class="user-left">
-              <strong style="width:26px;font-size:15px;">${rank}</strong>
+              <strong style="width:26px;font-size:14px;color:var(--text-secondary);">#${rank}</strong>
               <div class="avatar ${frameClass}">${(u.first_name || 'T')[0].toUpperCase()}</div>
-              <div class="user-name">${u.first_name}${badge}</div>
+              <div style="min-width:0;">
+                <div class="user-name">${u.first_name}${badge}</div>
+                <div class="user-meta">${u.minutes * 10} XP</div>
+              </div>
             </div>
             <div class="live-badge">${u.minutes} daq</div>
           `;
@@ -1544,7 +1957,7 @@
           (item.type === 'badge' && state.user.active_badge === item.key);
 
         const card = document.createElement('div');
-        card.className = 'shop-item';
+        card.className = 'glass-card shop-item';
         card.innerHTML = `
           <div class="shop-preview">${item.preview}</div>
           <div class="shop-name">${item.name}</div>
@@ -1581,43 +1994,43 @@
       const ctx = canvas.getContext('2d');
 
       const grad = ctx.createLinearGradient(0, 0, 720, 900);
-      grad.addColorStop(0, '#070b18');
-      grad.addColorStop(1, '#1a244d');
+      grad.addColorStop(0, '#090D19');
+      grad.addColorStop(1, '#141B2E');
       ctx.fillStyle = grad;
       ctx.fillRect(0, 0, 720, 900);
 
-      ctx.fillStyle = 'rgba(56, 189, 248, 0.14)';
+      ctx.fillStyle = 'rgba(59, 130, 246, 0.16)';
       ctx.beginPath();
       ctx.arc(140, 180, 190, 0, Math.PI * 2);
       ctx.fill();
 
-      ctx.fillStyle = 'rgba(251, 191, 36, 0.13)';
+      ctx.fillStyle = 'rgba(139, 92, 246, 0.16)';
       ctx.beginPath();
       ctx.arc(580, 700, 210, 0, Math.PI * 2);
       ctx.fill();
 
-      ctx.fillStyle = '#38bdf8';
+      ctx.fillStyle = '#22D3EE';
       ctx.font = 'bold 30px sans-serif';
       ctx.fillText('📚 BirgaO‘qi', 56, 86);
 
-      ctx.fillStyle = '#8f9dc4';
+      ctx.fillStyle = '#94A3B8';
       ctx.font = '22px sans-serif';
       ctx.fillText(`@${state.botUsername}`, 56, 122);
 
       const badge = state.user.active_badge !== 'none' ? ` ${state.user.active_badge}` : '';
-      ctx.fillStyle = '#f4f7ff';
+      ctx.fillStyle = '#F8FAFC';
       ctx.font = 'bold 46px sans-serif';
       ctx.fillText(`${state.user.first_name}${badge}`, 56, 232);
 
-      ctx.fillStyle = '#8f9dc4';
+      ctx.fillStyle = '#94A3B8';
       ctx.font = '24px sans-serif';
       ctx.fillText('Bugungi fokus natijam', 56, 274);
 
-      ctx.fillStyle = '#fbbf24';
+      ctx.fillStyle = '#FBBF24';
       ctx.font = 'bold 124px sans-serif';
       ctx.fillText(`${state.todayStats.minutes}`, 56, 434);
 
-      ctx.fillStyle = '#f4f7ff';
+      ctx.fillStyle = '#F8FAFC';
       ctx.font = 'bold 34px sans-serif';
       ctx.fillText('DAQIQA CHALG‘IMASDAN', 56, 488);
 
@@ -1625,21 +2038,21 @@
       ctx.fillRect(56, 560, 290, 150);
       ctx.fillRect(374, 560, 290, 150);
 
-      ctx.fillStyle = '#34d399';
+      ctx.fillStyle = '#34D399';
       ctx.font = 'bold 46px sans-serif';
       ctx.fillText(`🔥 ${state.user.streak_days} kun`, 82, 635);
-      ctx.fillStyle = '#8f9dc4';
+      ctx.fillStyle = '#94A3B8';
       ctx.font = '22px sans-serif';
       ctx.fillText('Streak', 82, 680);
 
-      ctx.fillStyle = '#38bdf8';
+      ctx.fillStyle = '#22D3EE';
       ctx.font = 'bold 46px sans-serif';
       ctx.fillText(`${state.user.total_minutes} daq`, 400, 635);
-      ctx.fillStyle = '#8f9dc4';
+      ctx.fillStyle = '#94A3B8';
       ctx.font = '22px sans-serif';
       ctx.fillText('Umumiy o‘qish', 400, 680);
 
-      ctx.fillStyle = '#8f9dc4';
+      ctx.fillStyle = '#94A3B8';
       ctx.font = '22px sans-serif';
       ctx.fillText(`Sen ham birga o‘qi: t.me/${state.botUsername}`, 56, 825);
 
@@ -1654,7 +2067,21 @@
       else alert(msg);
     }
 
-    // Event Listeners
+    function switchTab(tabId) {
+      haptic('light');
+      document.querySelectorAll('.nav-btn, .side-nav-btn').forEach((b) => {
+        b.classList.toggle('active', b.dataset.tab === tabId);
+      });
+      document.querySelectorAll('.tab-panel').forEach((p) => {
+        p.classList.toggle('active', p.id === tabId);
+      });
+      if (tabId === 'tab-leaderboard') loadLeaderboard();
+    }
+
+    document.querySelectorAll('.nav-btn, .side-nav-btn').forEach((btn) => {
+      btn.onclick = () => switchTab(btn.dataset.tab);
+    });
+
     document.getElementById('studyTaskInput').addEventListener('input', (e) => {
       state.studyTask = e.target.value;
       sendPresence();
@@ -1707,17 +2134,6 @@
 
     document.getElementById('toggleTimerBtn').onclick = toggleTimer;
     document.getElementById('startBreakBtn').onclick = startBreakTimer;
-
-    document.querySelectorAll('.nav-btn').forEach((btn) => {
-      btn.onclick = () => {
-        haptic('light');
-        document.querySelectorAll('.nav-btn').forEach((b) => b.classList.remove('active'));
-        btn.classList.add('active');
-        document.querySelectorAll('.tab-panel').forEach((p) => p.classList.remove('active'));
-        document.getElementById(btn.dataset.tab).classList.add('active');
-        if (btn.dataset.tab === 'tab-leaderboard') loadLeaderboard();
-      };
-    });
 
     document.querySelectorAll('.seg-btn').forEach((btn) => {
       btn.onclick = () => {
