@@ -10,9 +10,14 @@ const TelegramBot = require('node-telegram-bot-api');
 
 const PORT = Number(process.env.PORT) || 3000;
 const BOT_TOKEN = process.env.BOT_TOKEN || '';
-const WEBAPP_URL = process.env.WEBAPP_URL || `http://localhost:${PORT}`;
+const WEBAPP_URL = (process.env.WEBAPP_URL || `http://localhost:${PORT}`).replace(/\/+$/, '');
 const BOT_USERNAME = process.env.BOT_USERNAME || 'birgaoqibot';
 const DEV_MODE = process.env.DEV_MODE === 'true';
+const ADMIN_IDS = (process.env.ADMIN_IDS || '')
+  .split(',')
+  .map((s) => Number(s.trim()))
+  .filter(Boolean);
+const ADMIN_KEY = process.env.ADMIN_KEY || '';
 
 if (!BOT_TOKEN && !DEV_MODE) {
   console.error('❌ BOT_TOKEN .env faylida ko‘rsatilmagan!');
@@ -96,8 +101,7 @@ const SHOP_ITEMS = [
 const UZ_WEEKDAYS = ['Ya', 'Du', 'Se', 'Ch', 'Pa', 'Ju', 'Sh'];
 
 function getUzDateOffset(daysOffset = 0) {
-  const now = new Date(Date.now() + 5 * 3600 * 1000 + daysOffset * 24 * 3600 * 1000);
-  return now;
+  return new Date(Date.now() + 5 * 3600 * 1000 + daysOffset * 24 * 3600 * 1000);
 }
 
 function getUzTodayDateString() {
@@ -172,7 +176,7 @@ function formatUser(row) {
 }
 
 // ==========================================
-// 2. TELEGRAM AUTH MIDDLEWARE
+// 2. TELEGRAM & ADMIN AUTH MIDDLEWARE
 // ==========================================
 function verifyTelegramInitData(initData) {
   if (!initData) return null;
@@ -216,12 +220,35 @@ function authMiddleware(req, res, next) {
   return res.status(401).json({ error: 'Telegram autentifikatsiyasi muvaffaqiyatsiz' });
 }
 
+function adminMiddleware(req, res, next) {
+  const key = req.headers['x-admin-key'] || '';
+  if (ADMIN_KEY && key === ADMIN_KEY) {
+    return next();
+  }
+  const initData = req.headers['x-telegram-init-data'] || '';
+  if (BOT_TOKEN && initData) {
+    const tgUser = verifyTelegramInitData(initData);
+    if (tgUser && ADMIN_IDS.includes(Number(tgUser.id))) {
+      req.tgUser = tgUser;
+      return next();
+    }
+  }
+  if (DEV_MODE) {
+    return next();
+  }
+  return res.status(403).json({ error: 'Admin huquqi talab qilinadi' });
+}
+
 // ==========================================
 // 3. EXPRESS APP & REST API
 // ==========================================
 const app = express();
 app.use(express.json());
 app.use(express.static(path.join(__dirname, 'public')));
+
+app.get('/admin', (_req, res) => {
+  res.sendFile(path.join(__dirname, 'public', 'admin.html'));
+});
 
 app.get('/api/bootstrap', authMiddleware, (req, res) => {
   const user = formatUser(upsertUser(req.tgUser));
@@ -461,6 +488,98 @@ app.post('/api/shop/equip', authMiddleware, (req, res) => {
 });
 
 // ==========================================
+// 3B. ADMIN PANEL API
+// ==========================================
+app.get('/api/admin/overview', adminMiddleware, (req, res) => {
+  const today = getUzTodayDateString();
+  const totals = db.prepare(`
+    SELECT COUNT(*) AS totalUsers,
+           COALESCE(SUM(total_minutes), 0) AS totalMinutes,
+           COALESCE(SUM(sessions_completed), 0) AS totalSessions
+    FROM users
+  `).get();
+
+  const todayActive = db.prepare(`
+    SELECT COUNT(DISTINCT telegram_id) AS activeToday,
+           COALESCE(SUM(duration_minutes), 0) AS todayMinutes
+    FROM sessions
+    WHERE date(completed_at, '+5 hours') = ?
+  `).get(today);
+
+  const recentSessions = db.prepare(`
+    SELECT s.id, s.room_id, s.study_task, s.duration_minutes, s.points_earned, s.completed_at,
+           u.first_name, u.username
+    FROM sessions s
+    JOIN users u ON s.telegram_id = u.telegram_id
+    ORDER BY s.id DESC
+    LIMIT 15
+  `).all();
+
+  const privateRooms = db.prepare(`
+    SELECT id, name, creator_id, created_at
+    FROM private_rooms
+    ORDER BY created_at DESC
+    LIMIT 30
+  `).all();
+
+  const snapshot = buildRoomSnapshot();
+  const onlineCount = Object.values(snapshot.counts).reduce((a, b) => a + b, 0);
+
+  res.json({
+    totals,
+    todayActive,
+    onlineCount,
+    roomCounts: snapshot.counts,
+    recentSessions,
+    privateRooms,
+  });
+});
+
+app.get('/api/admin/users', adminMiddleware, (req, res) => {
+  const q = String(req.query.q || '').trim();
+  let rows;
+  if (q) {
+    const like = `%${q}%`;
+    rows = db.prepare(`
+      SELECT telegram_id, first_name, username, points, total_minutes, sessions_completed, streak_days, created_at
+      FROM users
+      WHERE first_name LIKE ? OR username LIKE ? OR CAST(telegram_id AS TEXT) LIKE ?
+      ORDER BY total_minutes DESC
+      LIMIT 50
+    `).all(like, like, like);
+  } else {
+    rows = db.prepare(`
+      SELECT telegram_id, first_name, username, points, total_minutes, sessions_completed, streak_days, created_at
+      FROM users
+      ORDER BY total_minutes DESC
+      LIMIT 50
+    `).all();
+  }
+  res.json({ users: rows });
+});
+
+app.post('/api/admin/users/points', adminMiddleware, (req, res) => {
+  const telegramId = Number(req.body.telegramId);
+  const delta = Number(req.body.delta);
+  if (!telegramId || Number.isNaN(delta)) {
+    return res.status(400).json({ error: 'Noto‘g‘ri ma’lumot' });
+  }
+  db.prepare(`
+    UPDATE users
+    SET points = MAX(0, points + ?)
+    WHERE telegram_id = ?
+  `).run(delta, telegramId);
+  const updated = db.prepare('SELECT * FROM users WHERE telegram_id = ?').get(telegramId);
+  res.json({ user: formatUser(updated) });
+});
+
+app.post('/api/admin/rooms/delete', adminMiddleware, (req, res) => {
+  const roomId = String(req.body.roomId || '');
+  db.prepare('DELETE FROM private_rooms WHERE id = ?').run(roomId);
+  res.json({ ok: true });
+});
+
+// ==========================================
 // 4. WEBSOCKET (REAL-TIME STUDY ROOMS & CHEERS)
 // ==========================================
 const server = http.createServer(app);
@@ -562,10 +681,12 @@ wss.on('connection', (ws) => {
 });
 
 // ==========================================
-// 5. TELEGRAM BOT & SMART STREAK REMINDERS
+// 5. TELEGRAM BOT & ADMIN BROADCAST
 // ==========================================
+let bot = null;
+
 if (BOT_TOKEN) {
-  const bot = new TelegramBot(BOT_TOKEN, { polling: true });
+  bot = new TelegramBot(BOT_TOKEN, { polling: true });
 
   bot.onText(/\/start/, (msg) => {
     const user = upsertUser(msg.from);
@@ -589,6 +710,23 @@ if (BOT_TOKEN) {
         ],
       },
     });
+  });
+
+  bot.onText(/\/admin/, (msg) => {
+    if (!ADMIN_IDS.includes(Number(msg.from.id))) {
+      return bot.sendMessage(msg.chat.id, '⛔ Sizda admin huquqi yo‘q.');
+    }
+    const totals = db.prepare('SELECT COUNT(*) AS users, COALESCE(SUM(total_minutes), 0) AS mins FROM users').get();
+    bot.sendMessage(
+      msg.chat.id,
+      `🛡 <b>BirgaO‘qi Admin Panel</b>\n\n👥 Foydalanuvchilar: <b>${totals.users}</b>\n⏱ Jami o‘qilgan: <b>${totals.mins} daqiqa</b>`,
+      {
+        parse_mode: 'HTML',
+        reply_markup: {
+          inline_keyboard: [[{ text: '⚙️ Admin Panelni ochish', web_app: { url: `${WEBAPP_URL}/admin` } }]],
+        },
+      }
+    );
   });
 
   function sendUserStats(chatId, tgUser) {
@@ -691,6 +829,37 @@ if (BOT_TOKEN) {
     }
   }, 15 * 60 * 1000);
 }
+
+app.post('/api/admin/broadcast', adminMiddleware, async (req, res) => {
+  const message = String(req.body.message || '').trim();
+  if (!message) {
+    return res.status(400).json({ error: 'Xabar matnini kiriting' });
+  }
+  if (!bot) {
+    return res.status(400).json({ error: 'Bot ulanmagan (BOT_TOKEN yo‘q)' });
+  }
+
+  const users = db.prepare('SELECT telegram_id FROM users').all();
+  let sent = 0;
+  let failed = 0;
+
+  for (const u of users) {
+    try {
+      await bot.sendMessage(u.telegram_id, message, {
+        parse_mode: 'HTML',
+        reply_markup: {
+          inline_keyboard: [[{ text: '📚 Xonaga kirish', web_app: { url: WEBAPP_URL } }]],
+        },
+      });
+      sent += 1;
+    } catch (_) {
+      failed += 1;
+    }
+    await new Promise((r) => setTimeout(r, 40));
+  }
+
+  res.json({ total: users.length, sent, failed });
+});
 
 server.listen(PORT, () => {
   console.log(`✅ BirgaO‘qi serveri http://localhost:${PORT} da ishga tushdi`);

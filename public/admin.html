@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BirgaO‘qi — Admin Panel</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root {
+      --bg: #F7F3EA;
+      --bg-secondary: #EFE9DC;
+      --card: #FFFDF8;
+      --forest: #2F6B4F;
+      --terracotta: #C05621;
+      --coral: #A8432F;
+      --text: #232924;
+      --muted: #5E6860;
+      --border: rgba(35, 41, 36, 0.12);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 20px 16px 48px;
+    }
+
+    .container { max-width: 1040px; margin: 0 auto; }
+
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-badge {
+      width: 42px; height: 42px; border-radius: 13px;
+      background: var(--forest); color: #FFFDF8;
+      display: grid; place-items: center; font-size: 20px;
+    }
+    .brand h1 { font-size: 20px; font-weight: 800; }
+    .brand p { font-size: 12px; color: var(--muted); }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 18px;
+      box-shadow: 0 8px 24px rgba(35, 41, 36, 0.05);
+      margin-bottom: 16px;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    @media (min-width: 768px) { .kpi-grid { grid-template-columns: repeat(4, 1fr); } }
+
+    .kpi-val { font-size: 24px; font-weight: 800; color: var(--forest); }
+    .kpi-lbl { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+    @media (min-width: 820px) { .two-col { grid-template-columns: 1.2fr 0.8fr; } }
+
+    h2 { font-size: 15px; font-weight: 800; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; }
+
+    input, textarea {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 10px 12px;
+      color: var(--text);
+      font-size: 13px;
+      font-family: inherit;
+      outline: none;
+    }
+    input:focus, textarea:focus { border-color: var(--forest); }
+
+    .btn {
+      border: none;
+      border-radius: 11px;
+      padding: 10px 16px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-primary { background: var(--terracotta); color: #FFFDF8; }
+    .btn-forest { background: var(--forest); color: #FFFDF8; }
+    .btn-ghost { background: var(--bg-secondary); color: var(--text); }
+    .btn-sm { padding: 5px 10px; font-size: 11px; border-radius: 8px; }
+
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--border); }
+    th { font-size: 11px; text-transform: uppercase; color: var(--muted); font-weight: 700; }
+
+    .pill {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      background: rgba(47, 107, 79, 0.12);
+      color: var(--forest);
+    }
+
+    .auth-box { max-width: 380px; margin: 60px auto; text-align: center; }
+    .status-msg { font-size: 12px; margin-top: 8px; color: var(--forest); font-weight: 600; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Login View -->
+    <div class="card auth-box" id="authBox" style="display:none;">
+      <div class="brand-badge" style="margin:0 auto 12px;">🛡</div>
+      <h2 style="justify-content:center;">Admin Panelga kirish</h2>
+      <p style="font-size:12px;color:var(--muted);margin-bottom:14px;">
+        Brauzerdan kirish uchun <code>ADMIN_KEY</code> parolini kiriting
+      </p>
+      <input type="password" id="adminKeyInput" placeholder="Admin paroli..." style="margin-bottom:10px;" />
+      <button class="btn btn-primary" id="loginBtn" style="width:100%;">Kirish</button>
+      <div class="status-msg" id="authError" style="color:var(--coral);"></div>
+    </div>
+
+    <!-- Dashboard View -->
+    <div id="dashboard" style="display:none;">
+      <div class="header">
+        <div class="brand">
+          <div class="brand-badge">🛡</div>
+          <div>
+            <h1>BirgaO‘qi Admin Panel</h1>
+            <p>Platforma statistikasi, foydalanuvchilar va xabar tarqatish</p>
+          </div>
+        </div>
+        <div style="display:flex;gap:8px;">
+          <a href="/" class="btn btn-ghost" style="text-decoration:none;">← Mini Appga qaytish</a>
+          <button class="btn btn-forest" id="refreshBtn">↻ Yangilash</button>
+        </div>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="card" style="margin-bottom:0;">
+          <div class="kpi-val" id="kpiUsers">0</div>
+          <div class="kpi-lbl">Jami foydalanuvchilar</div>
+        </div>
+        <div class="card" style="margin-bottom:0;">
+          <div class="kpi-val" id="kpiActiveToday">0</div>
+          <div class="kpi-lbl">Bugun o‘qiganlar</div>
+        </div>
+        <div class="card" style="margin-bottom:0;">
+          <div class="kpi-val" id="kpiOnline">0</div>
+          <div class="kpi-lbl">Hozir xonalarda onlayn</div>
+        </div>
+        <div class="card" style="margin-bottom:0;">
+          <div class="kpi-val" id="kpiMinutes">0 daq</div>
+          <div class="kpi-lbl">Jami fokus vaqti</div>
+        </div>
+      </div>
+
+      <div class="two-col" style="margin-top:16px;">
+        <!-- Users Management -->
+        <div class="card">
+          <h2>
+            <span>👥 Foydalanuvchilar</span>
+            <input type="text" id="userSearch" placeholder="Ism yoki @username..." style="width:190px;padding:6px 10px;" />
+          </h2>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Foydalanuvchi</th>
+                  <th>O‘qish</th>
+                  <th>Ball</th>
+                  <th>Streak</th>
+                  <th>Amal</th>
+                </tr>
+              </thead>
+              <tbody id="usersTbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Broadcast & Rooms -->
+        <div>
+          <div class="card">
+            <h2>📢 Hammaga xabar yuborish (Broadcast)</h2>
+            <textarea id="broadcastText" rows="4" placeholder="Xabar matni (HTML teglar: <b>qalin</b> mumkin)..."></textarea>
+            <button class="btn btn-primary" id="sendBroadcastBtn" style="width:100%;margin-top:10px;">Yuborish</button>
+            <div class="status-msg" id="broadcastStatus"></div>
+          </div>
+
+          <div class="card">
+            <h2>🔒 Shaxsiy xonalar</h2>
+            <div id="privateRoomsList" style="display:flex;flex-direction:column;gap:8px;font-size:13px;"></div>
+          </div>
+
+          <div class="card">
+            <h2>⏱ So‘nggi sessiyalar</h2>
+            <div id="recentSessionsList" style="display:flex;flex-direction:column;gap:8px;font-size:12px;"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const tg = window.Telegram?.WebApp;
+    if (tg) { tg.ready(); tg.expand(); }
+
+    const initData = tg?.initData || '';
+    let adminKey = localStorage.getItem('birgaoqi_admin_key') || '';
+
+    async function adminApi(url, method = 'GET', body = null) {
+      const res = await fetch(url, {
+        method,
+        headers: {
+          'Content-Type': 'application/json',
+          'x-telegram-init-data': initData,
+          'x-admin-key': adminKey,
+        },
+        body: body ? JSON.stringify(body) : null,
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Ruxsat yo‘q');
+      return data;
+    }
+
+    async function loadOverview() {
+      const data = await adminApi('/api/admin/overview');
+      document.getElementById('kpiUsers').textContent = data.totals.totalUsers;
+      document.getElementById('kpiActiveToday').textContent = data.todayActive.activeToday;
+      document.getElementById('kpiOnline').textContent = data.onlineCount;
+      document.getElementById('kpiMinutes').textContent = `${data.totals.totalMinutes} daq`;
+
+      const roomsEl = document.getElementById('privateRoomsList');
+      roomsEl.innerHTML = data.privateRooms.length ? '' : '<span style="color:var(--muted);">Shaxsiy xonalar yo‘q</span>';
+      data.privateRooms.forEach((r) => {
+        const div = document.createElement('div');
+        div.style.cssText = 'display:flex;justify-content:space-between;align-items:center;padding:8px;background:var(--bg);border-radius:10px;';
+        div.innerHTML = `
+          <span>🔒 <b>${r.name}</b> <small style="color:var(--muted);">(${r.id})</small></span>
+          <button class="btn btn-ghost btn-sm" style="color:var(--coral);">O‘chirish</button>
+        `;
+        div.querySelector('button').onclick = async () => {
+          await adminApi('/api/admin/rooms/delete', 'POST', { roomId: r.id });
+          loadOverview();
+        };
+        roomsEl.appendChild(div);
+      });
+
+      const sessEl = document.getElementById('recentSessionsList');
+      sessEl.innerHTML = data.recentSessions.length ? '' : '<span style="color:var(--muted);">Hozircha sessiyalar yo‘q</span>';
+      data.recentSessions.forEach((s) => {
+        const div = document.createElement('div');
+        div.style.cssText = 'padding:8px;background:var(--bg);border-radius:10px;display:flex;justify-content:space-between;';
+        div.innerHTML = `
+          <span><b>${s.first_name}</b> • ${s.study_task || s.room_id}</span>
+          <span class="pill">${s.duration_minutes} daq (+${s.points_earned})</span>
+        `;
+        sessEl.appendChild(div);
+      });
+    }
+
+    async function loadUsers(q = '') {
+      const data = await adminApi(`/api/admin/users?q=${encodeURIComponent(q)}`);
+      const tbody = document.getElementById('usersTbody');
+      tbody.innerHTML = '';
+      data.users.forEach((u) => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td><b>${u.first_name}</b><br><small style="color:var(--muted);">${u.username ? '@' + u.username : u.telegram_id}</small></td>
+          <td>${u.total_minutes} daq</td>
+          <td><b>${u.points}</b></td>
+          <td>🔥 ${u.streak_days}</td>
+          <td style="white-space:nowrap;">
+            <button class="btn btn-forest btn-sm" data-d="50">+50</button>
+            <button class="btn btn-ghost btn-sm" data-d="-50">-50</button>
+          </td>
+        `;
+        tr.querySelectorAll('button').forEach((b) => {
+          b.onclick = async () => {
+            await adminApi('/api/admin/users/points', 'POST', { telegramId: u.telegram_id, delta: Number(b.dataset.d) });
+            loadUsers(document.getElementById('userSearch').value);
+          };
+        });
+        tbody.appendChild(tr);
+      });
+    }
+
+    async function tryInit() {
+      try {
+        await loadOverview();
+        await loadUsers();
+        document.getElementById('authBox').style.display = 'none';
+        document.getElementById('dashboard').style.display = 'block';
+      } catch (err) {
+        document.getElementById('dashboard').style.display = 'none';
+        document.getElementById('authBox').style.display = 'block';
+        if (adminKey) document.getElementById('authError').textContent = err.message;
+      }
+    }
+
+    document.getElementById('loginBtn').onclick = () => {
+      adminKey = document.getElementById('adminKeyInput').value.trim();
+      localStorage.setItem('birgaoqi_admin_key', adminKey);
+      tryInit();
+    };
+
+    document.getElementById('refreshBtn').onclick = () => {
+      loadOverview();
+      loadUsers(document.getElementById('userSearch').value);
+    };
+
+    document.getElementById('userSearch').addEventListener('input', (e) => {
+      loadUsers(e.target.value);
+    });
+
+    document.getElementById('sendBroadcastBtn').onclick = async () => {
+      const msg = document.getElementById('broadcastText').value.trim();
+      if (!msg) return;
+      const status = document.getElementById('broadcastStatus');
+      status.textContent = 'Yuborilmoqda...';
+      try {
+        const res = await adminApi('/api/admin/broadcast', 'POST', { message: msg });
+        status.textContent = `✅ Yuborildi: ${res.sent} ta | Xato: ${res.failed} ta`;
+        document.getElementById('broadcastText').value = '';
+      } catch (err) {
+        status.textContent = `❌ ${err.message}`;
+      }
+    };
+
+    tryInit();
+  </script>
+</body>
+</html>
