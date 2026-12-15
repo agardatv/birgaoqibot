@@ -132,6 +132,15 @@ function getUzDateOffset(daysOffset = 0) {
   return new Date(Date.now() + 5 * 3600 * 1000 + daysOffset * 24 * 3600 * 1000);
 }
 
+function getTodayStats(telegramId) {
+  const today = getUzTodayDateString();
+  return db.prepare(`
+    SELECT COALESCE(SUM(duration_minutes), 0) AS minutes, COUNT(*) AS sessions
+    FROM sessions
+    WHERE telegram_id = ? AND date(completed_at, '+5 hours') = ?
+  `).get(telegramId, today);
+}
+
 function getUzTodayDateString() {
   return getUzDateOffset(0).toISOString().slice(0, 10);
 }
