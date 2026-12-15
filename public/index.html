@@ -1401,9 +1401,8 @@
       btn.disabled = true;
       btn.textContent = '⏳ Yuborilmoqda...';
       try {
-        const res = await api('/api/certificate/send', {
-          method: 'POST',
-          body: JSON.stringify({ imageBase64: window.currentStoryDataUrl }),
+        const res = await api('/api/certificate/send', 'POST', {
+          imageBase64: window.currentStoryDataUrl,
         });
         document.getElementById('storyModal').classList.remove('open');
         if (tg && !res.dev) {
