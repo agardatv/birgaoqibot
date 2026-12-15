@@ -9,34 +9,25 @@
     :root {
       --bg: #F7F3EA;
       --bg-secondary: #EFE9DC;
-      --card: rgba(255, 253, 248, 0.88);
+      --card: rgba(255, 253, 248, 0.9);
       --card-solid: #FFFDF8;
       --forest: #2F6B4F;
-      --forest-dark: #22503B;
       --forest-soft: rgba(47, 107, 79, 0.11);
       --terracotta: #C05621;
       --coral: #A8432F;
       --terracotta-soft: rgba(192, 86, 33, 0.12);
-      --gold: #D97706;
       --text: #232924;
       --text-secondary: #5E6860;
       --border: rgba(35, 41, 36, 0.1);
-      --border-strong: rgba(47, 107, 79, 0.35);
       --grad-brand: linear-gradient(135deg, #2F6B4F 0%, #3E8463 100%);
       --grad-accent: linear-gradient(135deg, #C05621 0%, #A8432F 100%);
-      --grad-timer: linear-gradient(135deg, #2F6B4F 0%, #C05621 100%);
       --shadow-card: 0 8px 24px rgba(35, 41, 36, 0.06);
       --radius-lg: 22px;
       --radius-md: 16px;
       --radius-sm: 12px;
     }
 
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      -webkit-tap-highlight-color: transparent;
-    }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
 
     html, body {
       background: var(--bg);
@@ -47,488 +38,154 @@
       line-height: 1.45;
     }
 
-    /* Soft Warm Library Glows */
-    body::before,
-    body::after {
-      content: '';
-      position: fixed;
-      border-radius: 50%;
-      filter: blur(90px);
-      pointer-events: none;
-      z-index: 0;
+    body::before, body::after {
+      content: ''; position: fixed; border-radius: 50%; filter: blur(90px); pointer-events: none; z-index: 0;
     }
-    body::before {
-      width: 340px;
-      height: 340px;
-      top: -120px;
-      left: -100px;
-      background: rgba(47, 107, 79, 0.1);
-    }
-    body::after {
-      width: 340px;
-      height: 340px;
-      bottom: -80px;
-      right: -110px;
-      background: rgba(192, 86, 33, 0.09);
-    }
+    body::before { width: 340px; height: 340px; top: -120px; left: -100px; background: rgba(47, 107, 79, 0.1); }
+    body::after { width: 340px; height: 340px; bottom: -80px; right: -110px; background: rgba(192, 86, 33, 0.09); }
 
-    .app-shell {
-      position: relative;
-      z-index: 1;
-      display: flex;
-      min-height: 100vh;
-    }
-
+    .app-shell { position: relative; z-index: 1; display: flex; min-height: 100vh; }
     .sidebar { display: none; }
+    .main-area { flex: 1; min-width: 0; padding: 14px 16px 96px; max-width: 1140px; margin: 0 auto; width: 100%; }
 
-    .main-area {
-      flex: 1;
-      min-width: 0;
-      padding: 14px 16px 96px;
-      max-width: 1140px;
-      margin: 0 auto;
-      width: 100%;
-    }
-
-    /* Topbar */
-    .topbar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      margin-bottom: 16px;
-    }
-
+    .topbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
     .brand { display: flex; align-items: center; gap: 11px; min-width: 0; }
-
     .brand-icon {
-      flex: 0 0 auto;
-      width: 42px;
-      height: 42px;
-      border-radius: 14px;
-      background: var(--grad-brand);
-      display: grid;
-      place-items: center;
-      font-size: 20px;
+      flex: 0 0 auto; width: 42px; height: 42px; border-radius: 14px;
+      background: var(--grad-brand); display: grid; place-items: center; font-size: 20px;
       box-shadow: 0 6px 16px rgba(47, 107, 79, 0.25);
     }
-
-    .brand-text h1 { font-size: 18px; font-weight: 800; letter-spacing: -0.3px; color: var(--text); }
-    .brand-text p {
-      font-size: 12px;
-      color: var(--text-secondary);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
+    .brand-text h1 { font-size: 18px; font-weight: 800; letter-spacing: -0.3px; }
+    .brand-text p { font-size: 12px; color: var(--text-secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
     .coin-pill {
-      flex: 0 0 auto;
-      background: var(--terracotta-soft);
-      border: 1px solid rgba(192, 86, 33, 0.3);
-      padding: 7px 13px;
-      border-radius: 999px;
-      font-size: 13px;
-      font-weight: 700;
-      color: var(--coral);
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
+      flex: 0 0 auto; background: var(--terracotta-soft); border: 1px solid rgba(192, 86, 33, 0.3);
+      padding: 7px 13px; border-radius: 999px; font-size: 13px; font-weight: 700; color: var(--coral);
+      display: inline-flex; align-items: center; gap: 6px;
     }
 
-    /* Warm Paper Card */
     .glass-card {
-      background: var(--card);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-lg);
-      box-shadow: var(--shadow-card);
+      background: var(--card); backdrop-filter: blur(14px);
+      border: 1px solid var(--border); border-radius: var(--radius-lg); box-shadow: var(--shadow-card);
     }
 
     .tab-panel { display: none; animation: panelIn 0.24s cubic-bezier(0.16, 1, 0.3, 1); }
     .tab-panel.active { display: block; }
+    @keyframes panelIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes pulseDot { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.45; transform: scale(0.8); } }
 
-    @keyframes panelIn {
-      from { opacity: 0; transform: translateY(6px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-
-    @keyframes pulseDot {
-      0%, 100% { opacity: 1; transform: scale(1); }
-      50% { opacity: 0.45; transform: scale(0.8); }
-    }
-
-    /* Room Switcher */
-    .rooms-bar {
-      display: flex;
-      gap: 8px;
-      overflow-x: auto;
-      padding: 2px 0 10px;
-      margin-bottom: 12px;
-      scrollbar-width: none;
-    }
+    .rooms-bar { display: flex; gap: 8px; overflow-x: auto; padding: 2px 0 10px; margin-bottom: 12px; scrollbar-width: none; }
     .rooms-bar::-webkit-scrollbar { display: none; }
 
     .room-pill {
-      flex: 0 0 auto;
-      background: var(--card-solid);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 9px 14px;
-      color: var(--text);
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      font-size: 13px;
-      font-weight: 600;
-      transition: transform 0.15s, border-color 0.2s, background 0.2s;
+      flex: 0 0 auto; background: var(--card-solid); border: 1px solid var(--border);
+      border-radius: 14px; padding: 9px 14px; color: var(--text); cursor: pointer;
+      display: inline-flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600;
     }
-    .room-pill:hover { border-color: var(--border-strong); }
-    .room-pill:active { transform: scale(0.97); }
+    .room-pill.active { background: var(--forest); color: #FFFDF8; border-color: var(--forest); }
+    .room-pill.active .count { background: rgba(255, 253, 248, 0.22); color: #FFFDF8; }
+    .room-pill.create-btn { border: 1px dashed rgba(192, 86, 33, 0.55); background: rgba(192, 86, 33, 0.06); color: var(--terracotta); }
+    .room-pill .count { font-size: 11px; background: var(--forest-soft); color: var(--forest); padding: 2px 7px; border-radius: 999px; font-weight: 700; }
 
-    .room-pill.active {
-      background: var(--forest);
-      color: #FFFDF8;
-      border-color: var(--forest);
-      box-shadow: 0 6px 16px rgba(47, 107, 79, 0.22);
-    }
-
-    .room-pill.active .count {
-      background: rgba(255, 253, 248, 0.22);
-      color: #FFFDF8;
-    }
-
-    .room-pill.create-btn {
-      border: 1px dashed rgba(192, 86, 33, 0.55);
-      background: rgba(192, 86, 33, 0.06);
-      color: var(--terracotta);
-    }
-
-    .room-pill .count {
-      font-size: 11px;
-      background: var(--forest-soft);
-      color: var(--forest);
-      padding: 2px 7px;
-      border-radius: 999px;
-      font-weight: 700;
-    }
-
-    /* Xona Grid */
     .xona-grid { display: grid; grid-template-columns: 1fr; gap: 14px; }
     .xona-side { display: flex; flex-direction: column; gap: 14px; }
 
-    .timer-card { padding: 20px 18px; text-align: center; position: relative; overflow: hidden; }
-
-    .room-header-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      margin-bottom: 12px;
-    }
-
+    .timer-card { padding: 18px 16px; text-align: center; }
+    .room-header-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; }
     .room-subtitle { font-size: 12px; color: var(--text-secondary); text-align: left; font-weight: 600; }
 
-    .invite-mini-btn {
-      flex: 0 0 auto;
-      background: var(--forest-soft);
-      color: var(--forest);
-      border: 1px solid rgba(47, 107, 79, 0.3);
-      border-radius: 10px;
-      padding: 6px 11px;
-      font-size: 11px;
-      font-weight: 700;
-      cursor: pointer;
+    .mini-pill-btn {
+      background: var(--forest-soft); color: var(--forest); border: 1px solid rgba(47, 107, 79, 0.3);
+      border-radius: 10px; padding: 5px 10px; font-size: 11px; font-weight: 700; cursor: pointer;
     }
 
-    .task-input {
-      width: 100%;
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-sm);
-      padding: 11px 14px;
-      color: var(--text);
-      font-size: 13px;
-      margin-bottom: 18px;
-      outline: none;
+    .task-input, select {
+      width: 100%; background: var(--bg); border: 1px solid var(--border);
+      border-radius: var(--radius-sm); padding: 10px 13px; color: var(--text);
+      font-size: 13px; margin-bottom: 14px; outline: none; font-family: inherit;
     }
-    .task-input::placeholder { color: var(--text-secondary); }
-    .task-input:focus { border-color: var(--forest); }
+    .task-input:focus, select:focus { border-color: var(--forest); }
 
-    /* Circular Timer */
-    .ring-wrap {
-      position: relative;
-      width: 224px;
-      height: 224px;
-      margin: 0 auto 14px;
-      display: grid;
-      place-items: center;
-    }
-
-    .ring-halo {
-      position: absolute;
-      width: 170px;
-      height: 170px;
-      border-radius: 50%;
-      background: radial-gradient(circle, rgba(47, 107, 79, 0.1), transparent 72%);
-      pointer-events: none;
-    }
-
-    .ring-wrap svg {
-      transform: rotate(-90deg);
-      width: 224px;
-      height: 224px;
-    }
-
+    .ring-wrap { position: relative; width: 214px; height: 214px; margin: 0 auto 12px; display: grid; place-items: center; }
+    .ring-wrap svg { transform: rotate(-90deg); width: 214px; height: 214px; }
     .ring-bg { fill: none; stroke: var(--bg-secondary); stroke-width: 12; }
-
     .ring-progress {
-      fill: none;
-      stroke: url(#timerGrad);
-      stroke-width: 12;
-      stroke-linecap: round;
-      stroke-dasharray: 615.75;
-      stroke-dashoffset: 0;
-      transition: stroke-dashoffset 0.5s linear;
+      fill: none; stroke: url(#timerGrad); stroke-width: 12; stroke-linecap: round;
+      stroke-dasharray: 590.62; stroke-dashoffset: 0; transition: stroke-dashoffset 0.5s linear;
     }
-
     .ring-progress.break-mode { stroke: var(--forest); }
+    .timer-center { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+    .timer-digits { font-size: 44px; font-weight: 800; font-variant-numeric: tabular-nums; letter-spacing: -1px; }
+    .timer-status { font-size: 12px; color: var(--text-secondary); margin-top: 3px; font-weight: 600; }
 
-    .timer-center {
-      position: absolute;
-      inset: 0;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .timer-digits {
-      font-size: 46px;
-      font-weight: 800;
-      font-variant-numeric: tabular-nums;
-      letter-spacing: -1px;
-      color: var(--text);
-    }
-
-    .timer-status { font-size: 12px; color: var(--text-secondary); margin-top: 4px; font-weight: 600; }
-
+    .badge-row { display: flex; justify-content: center; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
     .bonus-chip {
-      display: none;
-      margin: 0 auto 12px;
-      padding: 5px 12px;
-      border-radius: 999px;
-      font-size: 11px;
-      font-weight: 700;
-      background: var(--forest-soft);
-      color: var(--forest);
-      border: 1px solid rgba(47, 107, 79, 0.25);
-      width: fit-content;
+      display: none; padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 700;
+      background: var(--forest-soft); color: var(--forest); border: 1px solid rgba(47, 107, 79, 0.25);
+    }
+    .golden-chip {
+      display: none; padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 700;
+      background: var(--terracotta-soft); color: var(--coral); border: 1px solid rgba(192, 86, 33, 0.3);
     }
 
     .presets {
-      display: inline-flex;
-      background: var(--bg);
-      border: 1px solid var(--border);
-      padding: 4px;
-      border-radius: 14px;
-      gap: 4px;
-      margin-bottom: 12px;
+      display: inline-flex; background: var(--bg); border: 1px solid var(--border);
+      padding: 4px; border-radius: 14px; gap: 4px; margin-bottom: 10px;
     }
-
     .preset-btn {
-      background: transparent;
-      border: none;
-      color: var(--text-secondary);
-      padding: 8px 16px;
-      border-radius: 10px;
-      font-size: 13px;
-      font-weight: 700;
-      cursor: pointer;
+      background: transparent; border: none; color: var(--text-secondary);
+      padding: 7px 15px; border-radius: 10px; font-size: 13px; font-weight: 700; cursor: pointer;
     }
-
-    .preset-btn.active {
-      color: #FFFDF8;
-      background: var(--forest);
-      box-shadow: 0 4px 12px rgba(47, 107, 79, 0.25);
-    }
-
+    .preset-btn.active { color: #FFFDF8; background: var(--forest); }
     .preset-btn:disabled { opacity: 0.4; cursor: not-allowed; }
 
-    .ambient-row {
-      display: flex;
-      justify-content: center;
-      gap: 6px;
-      flex-wrap: wrap;
-      margin-bottom: 16px;
-    }
-
+    .ambient-row { display: flex; justify-content: center; gap: 6px; flex-wrap: wrap; margin-bottom: 14px; }
     .ambient-btn {
-      background: var(--bg);
-      border: 1px solid var(--border);
-      color: var(--text-secondary);
-      padding: 6px 12px;
-      border-radius: 999px;
-      font-size: 12px;
-      font-weight: 600;
-      cursor: pointer;
+      background: var(--bg); border: 1px solid var(--border); color: var(--text-secondary);
+      padding: 5px 10px; border-radius: 999px; font-size: 11px; font-weight: 600; cursor: pointer;
     }
+    .ambient-btn.active { color: var(--forest); border-color: var(--forest); background: var(--forest-soft); }
 
-    .ambient-btn.active {
-      color: var(--forest);
-      border-color: var(--forest);
-      background: var(--forest-soft);
+    .main-btn { width: 100%; padding: 13px; border-radius: 15px; border: none; font-size: 15px; font-weight: 700; cursor: pointer; }
+    .btn-start { background: var(--grad-accent); color: #FFFDF8; box-shadow: 0 8px 20px rgba(192, 86, 33, 0.26); }
+    .btn-break { margin-top: 8px; background: var(--forest-soft); color: var(--forest); border: 1px solid rgba(47, 107, 79, 0.3); }
+    .btn-stop { background: rgba(168, 67, 47, 0.12); color: var(--coral); border: 1px solid rgba(168, 67, 47, 0.35); }
+    .shield-note { font-size: 11px; color: var(--text-secondary); margin-top: 9px; }
+
+    /* Break Flashcard */
+    .flashcard-box {
+      display: none; margin-top: 12px; padding: 14px; background: var(--bg);
+      border: 1px solid var(--border); border-radius: 14px; cursor: pointer;
     }
+    .flashcard-word { font-size: 18px; font-weight: 800; color: var(--forest); }
+    .flashcard-sub { font-size: 12px; color: var(--text-secondary); margin-top: 4px; }
 
-    .main-btn {
-      width: 100%;
-      padding: 14px;
-      border-radius: 15px;
-      border: none;
-      font-size: 15px;
-      font-weight: 700;
-      cursor: pointer;
-      transition: transform 0.15s, filter 0.2s;
-    }
-    .main-btn:hover { filter: brightness(1.05); }
-    .main-btn:active { transform: scale(0.98); }
+    .goal-card { padding: 13px 15px; cursor: pointer; }
+    .goal-top { display: flex; justify-content: space-between; align-items: center; font-size: 12px; font-weight: 600; margin-bottom: 7px; }
+    .progress-track { height: 8px; background: var(--bg-secondary); border-radius: 999px; overflow: hidden; }
+    .progress-fill { height: 100%; width: 0%; border-radius: 999px; background: var(--grad-brand); transition: width 0.4s ease; }
 
-    .btn-start {
-      background: var(--grad-accent);
-      color: #FFFDF8;
-      box-shadow: 0 8px 20px rgba(192, 86, 33, 0.28);
-    }
-
-    .btn-break {
-      margin-top: 8px;
-      background: var(--forest-soft);
-      color: var(--forest);
-      border: 1px solid rgba(47, 107, 79, 0.3);
-    }
-
-    .btn-stop {
-      background: rgba(168, 67, 47, 0.12);
-      color: var(--coral);
-      border: 1px solid rgba(168, 67, 47, 0.35);
-    }
-
-    .shield-note { font-size: 11px; color: var(--text-secondary); margin-top: 10px; }
-
-    /* Daily Goal & To-Do */
-    .goal-card { padding: 14px 16px; cursor: pointer; }
-    .goal-card:hover { border-color: var(--border-strong); }
-
-    .goal-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 13px;
-      font-weight: 600;
-      margin-bottom: 9px;
-    }
-
-    .progress-track {
-      height: 8px;
-      background: var(--bg-secondary);
-      border-radius: 999px;
-      overflow: hidden;
-    }
-
-    .progress-fill {
-      height: 100%;
-      width: 0%;
-      border-radius: 999px;
-      background: var(--grad-brand);
-      transition: width 0.5s cubic-bezier(0.16, 1, 0.3, 1);
-    }
-
-    .todo-card { padding: 15px 16px; }
-
-    .section-title {
-      font-size: 13px;
-      font-weight: 700;
-      color: var(--text-secondary);
-      margin-bottom: 10px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-
-    .todo-add-row { display: flex; gap: 8px; margin-bottom: 10px; }
-
-    .todo-input {
-      flex: 1;
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 9px 12px;
-      color: var(--text);
-      font-size: 12px;
-      outline: none;
-    }
-    .todo-input:focus { border-color: var(--forest); }
-
-    .todo-add-btn {
-      background: var(--forest);
-      color: #FFFDF8;
-      border: none;
-      border-radius: 10px;
-      padding: 0 14px;
-      font-size: 18px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
+    .todo-card, .members-card, .wall-card { padding: 14px 15px; }
+    .section-title { font-size: 13px; font-weight: 700; color: var(--text-secondary); margin-bottom: 9px; display: flex; justify-content: space-between; align-items: center; }
+    .todo-add-row { display: flex; gap: 8px; margin-bottom: 9px; }
+    .todo-input { flex: 1; background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 8px 11px; color: var(--text); font-size: 12px; outline: none; }
+    .todo-add-btn { background: var(--forest); color: #FFFDF8; border: none; border-radius: 10px; padding: 0 13px; font-size: 16px; font-weight: 700; cursor: pointer; }
     .todo-list { display: flex; flex-direction: column; gap: 6px; }
-
-    .todo-item {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      font-size: 13px;
-      padding: 7px 10px;
-      border-radius: 10px;
-      background: var(--bg);
-    }
+    .todo-item { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12px; padding: 7px 10px; border-radius: 10px; background: var(--bg); }
     .todo-item.done span { text-decoration: line-through; color: var(--text-secondary); }
     .todo-left { display: flex; align-items: center; gap: 8px; cursor: pointer; flex: 1; min-width: 0; }
-    .todo-left span { word-break: break-word; }
-    .todo-del { background: none; border: none; color: var(--text-secondary); font-size: 16px; cursor: pointer; padding: 0 4px; }
+    .todo-del { background: none; border: none; color: var(--text-secondary); font-size: 15px; cursor: pointer; }
 
-    /* Members */
-    .members-card { padding: 15px 16px; }
-    .card-list { display: flex; flex-direction: column; gap: 9px; }
-
+    .card-list { display: flex; flex-direction: column; gap: 8px; }
     .user-row {
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-md);
-      padding: 10px 12px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
+      background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius-md);
+      padding: 10px 12px; display: flex; align-items: center; justify-content: space-between; gap: 10px; cursor: pointer;
     }
-
-    .user-left { display: flex; align-items: center; gap: 11px; min-width: 0; }
-
+    .user-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
     .avatar {
-      flex: 0 0 auto;
-      width: 40px;
-      height: 40px;
-      border-radius: 50%;
-      background: var(--bg-secondary);
-      color: var(--forest);
-      display: grid;
-      place-items: center;
-      font-weight: 800;
-      font-size: 15px;
-      border: 2px solid var(--border);
+      flex: 0 0 auto; width: 40px; height: 40px; border-radius: 50%; background: var(--bg-secondary);
+      color: var(--forest); display: grid; place-items: center; font-weight: 800; font-size: 15px; border: 2px solid var(--border);
     }
-
     .frame-amber { border-color: #D97706; box-shadow: 0 0 10px rgba(217, 119, 6, 0.3); }
     .frame-cyan { border-color: #2F6B4F; box-shadow: 0 0 10px rgba(47, 107, 79, 0.35); }
     .frame-emerald { border-color: #15803D; box-shadow: 0 0 10px rgba(21, 128, 61, 0.3); }
@@ -536,397 +193,123 @@
 
     .user-name { font-size: 14px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .user-meta { font-size: 12px; color: var(--text-secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-
     .member-right { display: flex; align-items: center; gap: 6px; flex: 0 0 auto; }
-
-    .cheer-btn {
-      background: var(--card-solid);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 4px 7px;
-      font-size: 12px;
-      cursor: pointer;
-    }
-    .cheer-btn:active { transform: scale(1.2); }
-
+    .cheer-btn { background: var(--card-solid); border: 1px solid var(--border); border-radius: 8px; padding: 4px 7px; font-size: 12px; cursor: pointer; }
     .live-badge {
-      font-size: 11px;
-      font-weight: 700;
-      padding: 5px 10px;
-      border-radius: 999px;
-      background: var(--forest-soft);
-      color: var(--forest);
-      border: 1px solid rgba(47, 107, 79, 0.25);
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
+      font-size: 11px; font-weight: 700; padding: 4px 9px; border-radius: 999px;
+      background: var(--forest-soft); color: var(--forest); display: inline-flex; align-items: center; gap: 5px;
     }
-
     .live-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--forest); animation: pulseDot 1.5s infinite; }
+    .idle-badge { font-size: 11px; font-weight: 600; padding: 4px 9px; border-radius: 999px; background: var(--bg-secondary); color: var(--text-secondary); }
 
-    .idle-badge {
-      font-size: 11px;
-      font-weight: 600;
-      padding: 5px 10px;
-      border-radius: 999px;
-      background: var(--bg-secondary);
-      color: var(--text-secondary);
-    }
-
-    /* Leaderboard & Podium */
+    /* Leaderboard */
     .segment {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 6px;
-      background: var(--card-solid);
-      border: 1px solid var(--border);
-      padding: 5px;
-      border-radius: 15px;
-      margin-bottom: 14px;
-      max-width: 380px;
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; background: var(--card-solid);
+      border: 1px solid var(--border); padding: 5px; border-radius: 15px; margin-bottom: 14px; max-width: 440px;
     }
-
-    .seg-btn {
-      padding: 9px;
-      border: none;
-      border-radius: 10px;
-      background: transparent;
-      color: var(--text-secondary);
-      font-weight: 700;
-      font-size: 13px;
-      cursor: pointer;
-    }
-
+    .seg-btn { padding: 9px 6px; border: none; border-radius: 10px; background: transparent; color: var(--text-secondary); font-weight: 700; font-size: 12px; cursor: pointer; }
     .seg-btn.active { background: var(--forest); color: #FFFDF8; }
 
-    .my-rank-banner {
-      padding: 12px 16px;
-      margin-bottom: 14px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      border-color: rgba(47, 107, 79, 0.35);
-      background: linear-gradient(135deg, rgba(47, 107, 79, 0.1), rgba(255, 253, 248, 0.9));
-    }
-
-    .podium-grid {
-      display: grid;
-      grid-template-columns: 1fr 1.12fr 1fr;
-      gap: 10px;
-      align-items: end;
-      margin-bottom: 16px;
-    }
-
-    .podium-card {
-      padding: 14px 8px;
-      text-align: center;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .podium-1 {
-      border-color: rgba(192, 86, 33, 0.45);
-      background: linear-gradient(180deg, rgba(192, 86, 33, 0.12), var(--card-solid));
-      padding-top: 20px;
-      padding-bottom: 18px;
-    }
-    .podium-2 { border-color: rgba(47, 107, 79, 0.35); }
-    .podium-3 { border-color: rgba(217, 119, 6, 0.35); }
-
+    .my-rank-banner { padding: 12px 16px; margin-bottom: 14px; display: flex; align-items: center; justify-content: space-between; border-color: rgba(47, 107, 79, 0.35); }
+    .podium-grid { display: grid; grid-template-columns: 1fr 1.12fr 1fr; gap: 10px; align-items: end; margin-bottom: 16px; }
+    .podium-card { padding: 14px 8px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 5px; cursor: pointer; }
+    .podium-1 { border-color: rgba(192, 86, 33, 0.45); background: linear-gradient(180deg, rgba(192, 86, 33, 0.12), var(--card-solid)); padding-top: 18px; }
     .podium-rank { font-size: 22px; }
     .podium-name { font-size: 13px; font-weight: 700; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .podium-mins { font-size: 12px; font-weight: 700; color: var(--forest); }
     .podium-xp { font-size: 10px; color: var(--text-secondary); }
 
-    /* Profile Dashboard */
-    .profile-hero {
-      padding: 18px;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-      margin-bottom: 14px;
-      background: linear-gradient(135deg, rgba(47, 107, 79, 0.1), rgba(255, 253, 248, 0.95));
-    }
-
+    /* Profile */
+    .profile-hero { padding: 18px; display: flex; flex-direction: column; gap: 14px; margin-bottom: 14px; }
     .hero-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
     .hero-user { display: flex; align-items: center; gap: 14px; min-width: 0; }
-    .hero-user .avatar { width: 58px; height: 58px; font-size: 22px; }
-
-    .level-badge {
-      display: inline-block;
-      margin-top: 4px;
-      font-size: 11px;
-      font-weight: 700;
-      padding: 3px 10px;
-      border-radius: 999px;
-      background: var(--forest-soft);
-      color: var(--forest);
-      border: 1px solid rgba(47, 107, 79, 0.25);
-    }
-
-    .xp-box { width: 100%; }
-    .xp-labels {
-      display: flex;
-      justify-content: space-between;
-      font-size: 11px;
-      color: var(--text-secondary);
-      font-weight: 600;
-      margin-bottom: 6px;
-    }
+    .hero-user .avatar { width: 56px; height: 56px; font-size: 22px; }
+    .level-badge { display: inline-block; margin-top: 4px; font-size: 11px; font-weight: 700; padding: 3px 10px; border-radius: 999px; background: var(--forest-soft); color: var(--forest); }
+    .xp-labels { display: flex; justify-content: space-between; font-size: 11px; color: var(--text-secondary); font-weight: 600; margin-bottom: 6px; }
 
     .stats-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 14px; }
     .stat-box { padding: 14px; }
-    .stat-val { font-size: 21px; font-weight: 800; margin-bottom: 2px; color: var(--forest); }
+    .stat-val { font-size: 20px; font-weight: 800; color: var(--forest); }
     .stat-lbl { font-size: 12px; color: var(--text-secondary); }
 
     .profile-two-col { display: grid; grid-template-columns: 1fr; gap: 14px; margin-bottom: 14px; }
-
-    .weekly-card { padding: 16px; }
-    .weekly-bars {
-      display: grid;
-      grid-template-columns: repeat(7, 1fr);
-      gap: 8px;
-      align-items: end;
-      height: 115px;
-      margin-top: 10px;
-    }
-
+    .weekly-card, .achievements-card { padding: 15px; }
+    .weekly-bars { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; align-items: end; height: 110px; margin-top: 10px; }
     .w-col { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; gap: 4px; }
     .w-val { font-size: 10px; color: var(--text-secondary); font-weight: 600; }
-    .w-bar {
-      width: 100%;
-      max-width: 26px;
-      min-height: 6px;
-      border-radius: 7px;
-      background: var(--grad-brand);
-      transition: height 0.4s ease;
-    }
+    .w-bar { width: 100%; max-width: 24px; min-height: 6px; border-radius: 7px; background: var(--grad-brand); }
     .w-bar.today { background: var(--grad-accent); }
     .w-lbl { font-size: 11px; color: var(--text-secondary); font-weight: 700; }
 
-    /* Achievements */
-    .achievements-card { padding: 16px; }
     .ach-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-    .ach-item {
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: 13px;
-      padding: 10px 6px;
-      text-align: center;
-      opacity: 0.48;
-    }
-    .ach-item.unlocked {
-      opacity: 1;
-      border-color: rgba(47, 107, 79, 0.35);
-      background: rgba(47, 107, 79, 0.08);
-    }
+    .ach-item { background: var(--bg); border: 1px solid var(--border); border-radius: 13px; padding: 10px 6px; text-align: center; opacity: 0.45; }
+    .ach-item.unlocked { opacity: 1; border-color: rgba(47, 107, 79, 0.35); background: rgba(47, 107, 79, 0.08); }
     .ach-icon { font-size: 22px; margin-bottom: 4px; }
     .ach-title { font-size: 11px; font-weight: 700; line-height: 1.2; }
 
     .action-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
-
-    .share-btn, .story-btn {
-      padding: 12px 10px;
-      border-radius: 14px;
-      font-weight: 700;
-      font-size: 13px;
-      cursor: pointer;
-    }
+    .share-btn, .story-btn { padding: 12px 10px; border-radius: 14px; font-weight: 700; font-size: 13px; cursor: pointer; }
     .share-btn { border: 1px solid rgba(192, 86, 33, 0.35); background: var(--terracotta-soft); color: var(--coral); }
     .story-btn { border: 1px solid rgba(47, 107, 79, 0.35); background: var(--forest-soft); color: var(--forest); }
 
-    .toggle-row {
-      padding: 13px 16px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 16px;
-      font-size: 13px;
-      font-weight: 600;
-    }
+    .settings-card { padding: 14px 16px; margin-bottom: 14px; display: flex; flex-direction: column; gap: 12px; }
+    .toggle-row { display: flex; align-items: center; justify-content: space-between; font-size: 13px; font-weight: 600; }
 
     .shop-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
     .shop-item { padding: 14px; text-align: center; }
     .shop-preview { font-size: 28px; margin-bottom: 6px; }
     .shop-name { font-size: 13px; font-weight: 700; margin-bottom: 10px; }
+    .shop-btn { width: 100%; padding: 8px; border-radius: 10px; border: 1px solid var(--border); font-size: 12px; font-weight: 700; cursor: pointer; background: var(--bg); color: var(--text); }
+    .shop-btn.equipped { background: var(--forest); color: #FFFDF8; border-color: var(--forest); }
 
-    .shop-btn {
-      width: 100%;
-      padding: 8px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      font-size: 12px;
-      font-weight: 700;
-      cursor: pointer;
-      background: var(--bg);
-      color: var(--text);
-    }
-    .shop-btn.equipped {
-      background: var(--forest);
-      color: #FFFDF8;
-      border-color: var(--forest);
-    }
-
-    /* Toast & Modals */
     .cheer-toast {
-      position: fixed;
-      top: 18px;
-      left: 50%;
-      transform: translateX(-50%) translateY(-24px);
-      background: var(--forest);
-      color: #FFFDF8;
-      padding: 10px 18px;
-      border-radius: 999px;
-      font-size: 13px;
-      font-weight: 700;
-      opacity: 0;
-      pointer-events: none;
-      transition: all 0.28s ease;
-      z-index: 80;
-      box-shadow: 0 10px 24px rgba(35, 41, 36, 0.25);
+      position: fixed; top: 18px; left: 50%; transform: translateX(-50%) translateY(-24px);
+      background: var(--forest); color: #FFFDF8; padding: 10px 18px; border-radius: 999px;
+      font-size: 13px; font-weight: 700; opacity: 0; pointer-events: none; transition: all 0.28s ease; z-index: 80;
     }
     .cheer-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
     .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(35, 41, 36, 0.55);
-      backdrop-filter: blur(6px);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
-      z-index: 60;
+      position: fixed; inset: 0; background: rgba(35, 41, 36, 0.55); backdrop-filter: blur(6px);
+      display: none; align-items: center; justify-content: center; padding: 20px; z-index: 60;
     }
     .modal-backdrop.open { display: flex; }
-
-    .modal-box {
-      background: var(--card-solid);
-      border: 1px solid var(--border);
-      border-radius: 22px;
-      padding: 20px;
-      width: 100%;
-      max-width: 360px;
-      text-align: center;
-      box-shadow: 0 20px 48px rgba(35, 41, 36, 0.22);
-    }
+    .modal-box { background: var(--card-solid); border: 1px solid var(--border); border-radius: 22px; padding: 20px; width: 100%; max-width: 360px; text-align: center; }
     .modal-box h3 { font-size: 16px; font-weight: 800; margin-bottom: 12px; }
-    .modal-box img { width: 100%; border-radius: 14px; margin-bottom: 12px; border: 1px solid var(--border); }
-
+    .modal-box img { width: 100%; border-radius: 14px; margin-bottom: 12px; }
     .goal-options { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-bottom: 14px; }
-    .goal-opt-btn {
-      padding: 9px 14px;
-      border-radius: 11px;
-      border: 1px solid var(--border);
-      background: var(--bg);
-      color: var(--text);
-      font-weight: 700;
-      font-size: 13px;
-      cursor: pointer;
-    }
+    .goal-opt-btn { padding: 9px 14px; border-radius: 11px; border: 1px solid var(--border); background: var(--bg); color: var(--text); font-weight: 700; font-size: 13px; cursor: pointer; }
 
-    /* Mobile Floating Bottom Nav */
     .bottom-nav {
-      position: fixed;
-      bottom: 12px;
-      left: 14px;
-      right: 14px;
-      max-width: 460px;
-      margin: 0 auto;
-      background: rgba(255, 253, 248, 0.94);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
-      border: 1px solid var(--border);
-      border-radius: 22px;
-      display: flex;
-      justify-content: space-around;
-      padding: 7px 8px;
-      z-index: 30;
+      position: fixed; bottom: 12px; left: 14px; right: 14px; max-width: 460px; margin: 0 auto;
+      background: rgba(255, 253, 248, 0.94); backdrop-filter: blur(16px); border: 1px solid var(--border);
+      border-radius: 22px; display: flex; justify-content: space-around; padding: 7px 8px; z-index: 30;
       box-shadow: 0 12px 30px rgba(35, 41, 36, 0.14);
     }
-
     .nav-btn {
-      background: none;
-      border: none;
-      color: var(--text-secondary);
-      font-size: 11px;
-      font-weight: 700;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 3px;
-      padding: 6px 18px;
-      border-radius: 15px;
-      cursor: pointer;
-      transition: all 0.22s ease;
+      background: none; border: none; color: var(--text-secondary); font-size: 11px; font-weight: 700;
+      display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 6px 18px; border-radius: 15px; cursor: pointer;
     }
     .nav-btn svg { width: 20px; height: 20px; stroke-width: 2; }
-    .nav-btn.active {
-      color: #FFFDF8;
-      background: var(--grad-brand);
-      box-shadow: 0 5px 14px rgba(47, 107, 79, 0.28);
-    }
+    .nav-btn.active { color: #FFFDF8; background: var(--grad-brand); }
 
-    /* Desktop & Tablet Sidebar */
     @media (min-width: 768px) {
       .bottom-nav { display: none; }
       .topbar { display: none; }
-
       .sidebar {
-        display: flex;
-        flex-direction: column;
-        justify-content: space-between;
-        width: 248px;
-        flex: 0 0 248px;
-        background: var(--card-solid);
-        border-right: 1px solid var(--border);
-        padding: 22px 16px;
-        position: sticky;
-        top: 0;
-        height: 100vh;
+        display: flex; flex-direction: column; justify-content: space-between; width: 248px; flex: 0 0 248px;
+        background: var(--card-solid); border-right: 1px solid var(--border); padding: 22px 16px; position: sticky; top: 0; height: 100vh;
       }
-
       .sidebar-nav { display: flex; flex-direction: column; gap: 8px; margin-top: 28px; }
-
       .side-nav-btn {
-        display: flex;
-        align-items: center;
-        gap: 12px;
-        padding: 12px 14px;
-        border-radius: 14px;
-        border: none;
-        background: transparent;
-        color: var(--text-secondary);
-        font-size: 14px;
-        font-weight: 700;
-        cursor: pointer;
-        text-align: left;
+        display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 14px; border: none;
+        background: transparent; color: var(--text-secondary); font-size: 14px; font-weight: 700; cursor: pointer; text-align: left;
       }
-      .side-nav-btn:hover { background: var(--bg); color: var(--text); }
-      .side-nav-btn.active {
-        background: var(--grad-brand);
-        color: #FFFDF8;
-        box-shadow: 0 6px 16px rgba(47, 107, 79, 0.25);
-      }
+      .side-nav-btn.active { background: var(--grad-brand); color: #FFFDF8; }
       .side-nav-btn svg { width: 20px; height: 20px; }
-
-      .sidebar-footer {
-        background: var(--bg);
-        border: 1px solid var(--border);
-        border-radius: 16px;
-        padding: 12px;
-      }
-
+      .sidebar-footer { background: var(--bg); border: 1px solid var(--border); border-radius: 16px; padding: 12px; }
       .main-area { padding: 26px 28px 40px; }
-
-      .xona-grid {
-        grid-template-columns: 1.15fr 0.85fr;
-        align-items: start;
-        gap: 18px;
-      }
-
+      .xona-grid { grid-template-columns: 1.15fr 0.85fr; align-items: start; gap: 18px; }
       .stats-grid { grid-template-columns: repeat(4, 1fr); }
       .profile-two-col { grid-template-columns: 1fr 1fr; }
       .shop-grid { grid-template-columns: repeat(4, 1fr); }
@@ -946,7 +329,6 @@
             <p>Virtual Kutubxona</p>
           </div>
         </div>
-
         <nav class="sidebar-nav">
           <button class="side-nav-btn active" data-tab="tab-rooms">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
@@ -954,7 +336,7 @@
           </button>
           <button class="side-nav-btn" data-tab="tab-leaderboard">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4z"/><path d="M7 6H4v2a3 3 0 0 0 3 3M17 6h3v2a3 3 0 0 1-3 3"/></svg>
-            Reyting
+            Reyting va Ligalar
           </button>
           <button class="side-nav-btn" data-tab="tab-profile">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 4-6 8-6s8 2 8 6"/></svg>
@@ -962,7 +344,6 @@
           </button>
         </nav>
       </div>
-
       <div class="sidebar-footer">
         <div style="font-size:13px;font-weight:700;margin-bottom:6px;" id="sideUserName">Talaba</div>
         <div class="coin-pill" style="width:100%;justify-content:center;">🪙 <span id="sideUserPoints">0</span> ball</div>
@@ -989,28 +370,24 @@
           <div class="glass-card timer-card">
             <div class="room-header-row">
               <div class="room-subtitle" id="activeRoomDesc">Xona tanlanmoqda...</div>
-              <button class="invite-mini-btn" id="inviteRoomBtn" style="display:none;">🔗 Taklif qilish</button>
+              <div style="display:flex;gap:6px;">
+                <button class="mini-pill-btn" id="matchBuddyBtn">🤝 Sherik top</button>
+                <button class="mini-pill-btn" id="inviteRoomBtn" style="display:none;">🔗 Taklif</button>
+              </div>
             </div>
 
-            <input
-              type="text"
-              id="studyTaskInput"
-              class="task-input"
-              maxlength="60"
-              placeholder="✍️ Hozir nima o‘qiysiz? (masalan: IELTS Reading)"
-            />
+            <input type="text" id="studyTaskInput" class="task-input" maxlength="60" placeholder="✍️ Hozir nima o‘qiysiz? (masalan: IELTS Reading)" />
 
             <div class="ring-wrap">
-              <div class="ring-halo"></div>
-              <svg viewBox="0 0 224 224">
+              <svg viewBox="0 0 214 214">
                 <defs>
                   <linearGradient id="timerGrad" x1="0%" y1="0%" x2="100%" y2="100%">
                     <stop offset="0%" stop-color="#2F6B4F" />
                     <stop offset="100%" stop-color="#C05621" />
                   </linearGradient>
                 </defs>
-                <circle class="ring-bg" cx="112" cy="112" r="98"></circle>
-                <circle class="ring-progress" id="ringProgress" cx="112" cy="112" r="98"></circle>
+                <circle class="ring-bg" cx="107" cy="107" r="94"></circle>
+                <circle class="ring-progress" id="ringProgress" cx="107" cy="107" r="94"></circle>
               </svg>
               <div class="timer-center">
                 <div class="timer-digits" id="timerDisplay">25:00</div>
@@ -1018,7 +395,10 @@
               </div>
             </div>
 
-            <div class="bonus-chip" id="teamBonusChip">⚡ Jamoaviy +20% ball bonusi faol</div>
+            <div class="badge-row">
+              <div class="bonus-chip" id="teamBonusChip">⚡ Jamoaviy +20% ball</div>
+              <div class="golden-chip" id="goldenHourChip">🌟 Oltin soat (21:00–22:00) 2x ball!</div>
+            </div>
 
             <div class="presets">
               <button class="preset-btn" data-mins="15">15 daq</button>
@@ -1031,26 +411,44 @@
               <button class="ambient-btn" data-sound="rain">🌧 Yomg‘ir</button>
               <button class="ambient-btn" data-sound="fire">🔥 Kamin</button>
               <button class="ambient-btn" data-sound="ocean">🌊 Okean</button>
+              <button class="ambient-btn" data-sound="focus40">🧠 40Hz Fokus</button>
             </div>
 
             <button class="main-btn btn-start" id="toggleTimerBtn">Fokusni boshlash</button>
-            <button class="main-btn btn-break" id="startBreakBtn" style="display:none;">☕ 5 daqiqa tanaffus</button>
+            <button class="main-btn btn-break" id="startBreakBtn" style="display:none;">☕ 5 daqiqa tanaffus + Flashcard</button>
+
+            <div class="flashcard-box" id="flashcardBox">
+              <div style="font-size:11px;color:var(--text-secondary);margin-bottom:4px;">Tanaffus Flashcard (tarjima uchun bosing):</div>
+              <div class="flashcard-word" id="fcWord">Perseverance</div>
+              <div class="flashcard-sub" id="fcDef">Matonat, qat’iyat — bosib keyingisiga o‘ting</div>
+            </div>
+
             <div class="shield-note">🛡 Fokus nazorati: ilovadan 15+ soniya chiqsangiz sessiya bekor bo‘ladi</div>
           </div>
 
           <div class="xona-side">
-            <div class="glass-card goal-card" id="openGoalModal">
-              <div class="goal-top">
-                <span>🎯 Kunlik maqsad: <strong id="goalLabel">0 / 60 daq</strong></span>
-                <span id="goalPercent" style="color:var(--forest);">0%</span>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+              <div class="glass-card goal-card" id="openGoalModal">
+                <div class="goal-top">
+                  <span>🎯 Maqsad</span>
+                  <span id="goalPercent" style="color:var(--forest);">0%</span>
+                </div>
+                <div style="font-size:12px;font-weight:700;margin-bottom:6px;" id="goalLabel">0 / 60 daq</div>
+                <div class="progress-track"><div class="progress-fill" id="goalFill"></div></div>
               </div>
-              <div class="progress-track"><div class="progress-fill" id="goalFill"></div></div>
+
+              <div class="glass-card goal-card" id="openExamModal">
+                <div class="goal-top">
+                  <span>⏳ Imtihon</span>
+                  <span style="color:var(--terracotta);">Tahrirlash</span>
+                </div>
+                <div style="font-size:13px;font-weight:800;color:var(--text);" id="examCountdownText">Belgilanmagan</div>
+                <div style="font-size:11px;color:var(--text-secondary);" id="examNameSub">Sana qo‘shish</div>
+              </div>
             </div>
 
             <div class="glass-card todo-card">
-              <div class="section-title">
-                <span>📝 Sessiya vazifalari</span>
-              </div>
+              <div class="section-title"><span>📝 Sessiya vazifalari</span></div>
               <div class="todo-add-row">
                 <input type="text" id="todoInput" class="todo-input" maxlength="50" placeholder="Yangi vazifa qo‘shish..." />
                 <button class="todo-add-btn" id="addTodoBtn">+</button>
@@ -1065,6 +463,15 @@
               </div>
               <div class="card-list" id="roomMembersList"></div>
             </div>
+
+            <div class="glass-card wall-card">
+              <div class="section-title"><span>🧱 Kutubxona devori</span></div>
+              <div class="todo-add-row">
+                <input type="text" id="wallInput" class="todo-input" maxlength="100" placeholder="Motivatsion fikr qoldiring..." />
+                <button class="todo-add-btn" id="postWallBtn">→</button>
+              </div>
+              <div class="card-list" id="wallList"></div>
+            </div>
           </div>
         </div>
       </section>
@@ -1074,6 +481,7 @@
         <div class="segment">
           <button class="seg-btn active" data-period="today">Bugun</button>
           <button class="seg-btn" data-period="all">Umumiy</button>
+          <button class="seg-btn" data-period="leagues">🏛 Ligalar</button>
         </div>
 
         <div class="glass-card my-rank-banner" id="myRankBanner" style="display:none;">
@@ -1096,20 +504,18 @@
               <div class="avatar" id="heroAvatar">T</div>
               <div style="min-width:0;">
                 <div class="user-name" id="heroName" style="font-size:18px;">Talaba</div>
-                <div class="level-badge" id="heroLevel">🌱 Level 1 • Boshlang‘ich</div>
+                <div class="level-badge" id="heroLevel">🌱 Talaba • Level 1</div>
               </div>
             </div>
             <div class="coin-pill">🪙 <span id="heroCoins">0</span></div>
           </div>
 
-          <div class="xp-box">
+          <div>
             <div class="xp-labels">
               <span id="xpLabel">0 XP</span>
-              <span id="xpNextLabel">Keyingi daraja: 1500 XP</span>
+              <span id="xpNextLabel">Keyingi unvon: 1500 XP</span>
             </div>
-            <div class="progress-track">
-              <div class="progress-fill" id="xpFill"></div>
-            </div>
+            <div class="progress-track"><div class="progress-fill" id="xpFill"></div></div>
           </div>
         </div>
 
@@ -1128,22 +534,20 @@
           </div>
           <div class="glass-card stat-box">
             <div class="stat-val" id="statStreak">0 kun</div>
-            <div class="stat-lbl">🔥 Streak</div>
+            <div class="stat-lbl" id="statFreezeSub">🔥 Streak (❄️ 0)</div>
           </div>
         </div>
 
         <div class="profile-two-col">
           <div class="glass-card weekly-card">
-            <div class="section-title" style="margin-bottom:0;">
-              <span>📊 Oxirgi 7 kunlik faollik</span>
-            </div>
+            <div class="section-title" style="margin-bottom:0;"><span>📊 Oxirgi 7 kunlik faollik</span></div>
             <div class="weekly-bars" id="weeklyBars"></div>
           </div>
 
           <div class="glass-card achievements-card">
             <div class="section-title">
-              <span>🏅 Yutuqlar</span>
-              <span id="achCountLabel">0/6</span>
+              <span>🏅 Yutuqlar va Yashirin nishonlar</span>
+              <span id="achCountLabel">0/8</span>
             </div>
             <div class="ach-grid" id="achievementsGrid"></div>
           </div>
@@ -1154,20 +558,31 @@
           <button class="story-btn" id="storyCardBtn">🖼 Story kartasi</button>
         </div>
 
-        <div class="glass-card toggle-row">
-          <span>🔔 Kechki streak eslatmalari (20:00)</span>
-          <input type="checkbox" id="reminderToggle" checked style="width:18px;height:18px;accent-color:#2F6B4F;" />
+        <div class="glass-card settings-card">
+          <div class="toggle-row">
+            <span>🏛 OTM / Maktab ligangiz</span>
+            <select id="leagueSelect" style="width:170px;margin:0;padding:6px 10px;"></select>
+          </div>
+          <div class="toggle-row">
+            <span>🔔 Tugash qo‘ng‘irog‘i</span>
+            <select id="bellSelect" style="width:170px;margin:0;padding:6px 10px;">
+              <option value="chime">🔔 Klassik</option>
+              <option value="piano">🎹 Pianino</option>
+              <option value="gong">🥣 Sokin Gong</option>
+            </select>
+          </div>
+          <div class="toggle-row">
+            <span>⏰ Kechki streak eslatmasi (20:00)</span>
+            <input type="checkbox" id="reminderToggle" checked style="width:18px;height:18px;accent-color:#2F6B4F;" />
+          </div>
         </div>
 
-        <div class="section-title">
-          <span>🎨 Profil bezaklari do‘koni</span>
-        </div>
+        <div class="section-title"><span>🎨 Do‘kon va Streak himoyasi</span></div>
         <div class="shop-grid" id="shopGrid"></div>
       </section>
     </main>
   </div>
 
-  <!-- Mobile Bottom Nav -->
   <nav class="bottom-nav">
     <button class="nav-btn active" data-tab="tab-rooms">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
@@ -1210,6 +625,37 @@
     </div>
   </div>
 
+  <!-- Exam Countdown Modal -->
+  <div class="modal-backdrop" id="examModal">
+    <div class="modal-box">
+      <h3>⏳ Imtihon sanasini belgilang</h3>
+      <input type="text" id="examNameInput" class="task-input" maxlength="24" placeholder="Imtihon nomi (masalan: IELTS)" />
+      <input type="date" id="examDateInput" class="task-input" />
+      <div class="action-row" style="margin-bottom:0;">
+        <button class="shop-btn" id="closeExamModal" style="padding:11px;">Yopish</button>
+        <button class="main-btn btn-start" id="saveExamBtn" style="padding:11px;font-size:13px;">Saqlash</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Public User Profile Modal -->
+  <div class="modal-backdrop" id="userProfileModal">
+    <div class="modal-box">
+      <div class="avatar" id="pubAvatar" style="width:56px;height:56px;font-size:22px;margin:0 auto 10px;">T</div>
+      <h3 id="pubName" style="margin-bottom:4px;">Talaba</h3>
+      <div id="pubLeague" style="font-size:12px;color:var(--text-secondary);margin-bottom:12px;">—</div>
+      <div class="stats-grid" style="margin-bottom:12px;">
+        <div class="glass-card stat-box" style="padding:10px;"><div class="stat-val" id="pubMins">0</div><div class="stat-lbl">Daqiqa</div></div>
+        <div class="glass-card stat-box" style="padding:10px;"><div class="stat-val" id="pubStreak">0</div><div class="stat-lbl">Streak</div></div>
+      </div>
+      <div id="pubBadges" style="font-size:12px;margin-bottom:12px;"></div>
+      <div class="action-row" style="margin-bottom:0;">
+        <button class="shop-btn" id="closePubModal" style="padding:10px;">Yopish</button>
+        <button class="main-btn btn-start" id="toggleFriendBtn" style="padding:10px;font-size:12px;">+ Do‘st qo‘shish</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Story Card Modal -->
   <div class="modal-backdrop" id="storyModal">
     <div class="modal-box">
@@ -1225,8 +671,7 @@
   <script>
     const tg = window.Telegram?.WebApp;
     if (tg) {
-      tg.ready();
-      tg.expand();
+      tg.ready(); tg.expand();
       if (tg.setHeaderColor) tg.setHeaderColor('#F7F3EA');
       if (tg.setBackgroundColor) tg.setBackgroundColor('#F7F3EA');
     }
@@ -1237,15 +682,27 @@
 
     const initData = tg?.initData || '';
     const startParam = tg?.initDataUnsafe?.start_param || new URLSearchParams(location.search).get('room') || '';
-    const CIRCUMFERENCE = 2 * Math.PI * 98;
+    const CIRCUMFERENCE = 2 * Math.PI * 94;
+
+    const FLASHCARDS = [
+      { w: 'Perseverance', d: 'Matonat, qat’iyat' },
+      { w: 'Resilience', d: 'Qiyinchilikka chidamlilik' },
+      { w: 'Inevitable', d: 'Muqarrar, qochib bo‘lmaydigan' },
+      { w: 'Eloquent', d: 'Notiq, ta’sirchan so‘zlovchi' },
+      { w: 'Scrutinize', d: 'Sinchiklab tekshirmoq' },
+      { w: 'Ubiquitous', d: 'Hamma joyda uchraydigan' },
+    ];
+    let fcIndex = 0;
 
     let state = {
       user: null,
       todayStats: { minutes: 0, sessions: 0 },
       weeklyStats: [],
       rooms: [],
+      leagues: [],
       shopItems: [],
       botUsername: 'birgaoqibot',
+      goldenHour: false,
       activeRoomId: 'quiet-library',
       roomCounts: {},
       roomsData: {},
@@ -1259,6 +716,7 @@
       leftAppAt: null,
       ambientSound: 'off',
       todos: JSON.parse(localStorage.getItem('birgaoqi_todos') || '[]'),
+      viewingUserId: null,
     };
 
     let ws = null;
@@ -1268,10 +726,7 @@
     async function api(url, method = 'GET', body = null) {
       const res = await fetch(url, {
         method,
-        headers: {
-          'Content-Type': 'application/json',
-          'x-telegram-init-data': initData,
-        },
+        headers: { 'Content-Type': 'application/json', 'x-telegram-init-data': initData },
         body: body ? JSON.stringify(body) : null,
       });
       const data = await res.json();
@@ -1289,7 +744,6 @@
     function connectWS() {
       const proto = location.protocol === 'https:' ? 'wss:' : 'ws:';
       ws = new WebSocket(`${proto}//${location.host}`);
-
       ws.onopen = () => sendPresence();
       ws.onmessage = (event) => {
         try {
@@ -1299,11 +753,9 @@
             state.roomsData = msg.roomsData || {};
             renderRooms();
             renderRoomMembers();
-          } else if (msg.type === 'cheer_event' && state.user) {
-            if (Number(msg.toUserId) === Number(state.user.telegram_id)) {
-              haptic('medium');
-              showCheerToast(`${msg.emoji} ${msg.fromName} sizga dalda yubordi!`);
-            }
+          } else if (msg.type === 'cheer_event' && state.user && Number(msg.toUserId) === Number(state.user.telegram_id)) {
+            haptic('medium');
+            showCheerToast(`${msg.emoji} ${msg.fromName} sizga dalda yubordi!`);
           }
         } catch (_) {}
       };
@@ -1313,13 +765,9 @@
     function sendPresence() {
       if (!ws || ws.readyState !== WebSocket.OPEN || !state.user) return;
       ws.send(JSON.stringify({
-        type: 'presence',
-        user: state.user,
-        roomId: state.activeRoomId,
-        studyTask: state.studyTask,
-        focusing: state.focusing && !state.isBreakMode,
-        endsAt: state.endsAt,
-        durationMinutes: state.selectedMinutes,
+        type: 'presence', user: state.user, roomId: state.activeRoomId,
+        studyTask: state.studyTask, focusing: state.focusing && !state.isBreakMode,
+        endsAt: state.endsAt, durationMinutes: state.selectedMinutes,
       }));
     }
 
@@ -1333,10 +781,7 @@
     function setAmbientSound(type) {
       haptic('light');
       state.ambientSound = type;
-      document.querySelectorAll('.ambient-btn').forEach((b) => {
-        b.classList.toggle('active', b.dataset.sound === type);
-      });
-
+      document.querySelectorAll('.ambient-btn').forEach((b) => b.classList.toggle('active', b.dataset.sound === type));
       if (ambientSource) { try { ambientSource.stop(); } catch (_) {} ambientSource = null; }
       if (ambientCtx) { try { ambientCtx.close(); } catch (_) {} ambientCtx = null; }
       if (type === 'off') return;
@@ -1344,59 +789,55 @@
       try {
         const AudioCtx = window.AudioContext || window.webkitAudioContext;
         ambientCtx = new AudioCtx();
+
+        if (type === 'focus40') {
+          const oscL = ambientCtx.createOscillator();
+          const oscR = ambientCtx.createOscillator();
+          const gain = ambientCtx.createGain();
+          oscL.frequency.value = 200;
+          oscR.frequency.value = 240; // 40Hz binaural beat
+          gain.gain.value = 0.06;
+          oscL.connect(gain); oscR.connect(gain);
+          gain.connect(ambientCtx.destination);
+          oscL.start(); oscR.start();
+          ambientSource = { stop: () => { oscL.stop(); oscR.stop(); } };
+          return;
+        }
+
         const bufferSize = ambientCtx.sampleRate * 3;
         const buffer = ambientCtx.createBuffer(1, bufferSize, ambientCtx.sampleRate);
         const data = buffer.getChannelData(0);
-
         let lastOut = 0;
         for (let i = 0; i < bufferSize; i++) {
           const white = Math.random() * 2 - 1;
           lastOut = (lastOut + 0.04 * white) / 1.04;
           data[i] = lastOut * 2.5;
         }
-
         const noise = ambientCtx.createBufferSource();
-        noise.buffer = buffer;
-        noise.loop = true;
-
+        noise.buffer = buffer; noise.loop = true;
         const filter = ambientCtx.createBiquadFilter();
         const gain = ambientCtx.createGain();
 
-        if (type === 'rain') {
-          filter.type = 'bandpass';
-          filter.frequency.value = 950;
-          gain.gain.value = 0.22;
-        } else if (type === 'fire') {
-          filter.type = 'lowpass';
-          filter.frequency.value = 280;
-          gain.gain.value = 0.45;
-        } else if (type === 'ocean') {
-          filter.type = 'lowpass';
-          filter.frequency.value = 480;
-          gain.gain.value = 0.25;
-          const lfo = ambientCtx.createOscillator();
-          const lfoGain = ambientCtx.createGain();
-          lfo.frequency.value = 0.14;
-          lfoGain.gain.value = 0.15;
-          lfo.connect(lfoGain);
-          lfoGain.connect(gain.gain);
-          lfo.start();
+        if (type === 'rain') { filter.type = 'bandpass'; filter.frequency.value = 950; gain.gain.value = 0.22; }
+        else if (type === 'fire') { filter.type = 'lowpass'; filter.frequency.value = 280; gain.gain.value = 0.45; }
+        else if (type === 'ocean') {
+          filter.type = 'lowpass'; filter.frequency.value = 480; gain.gain.value = 0.25;
+          const lfo = ambientCtx.createOscillator(); const lfoGain = ambientCtx.createGain();
+          lfo.frequency.value = 0.14; lfoGain.gain.value = 0.15;
+          lfo.connect(lfoGain); lfoGain.connect(gain.gain); lfo.start();
         }
-
-        noise.connect(filter);
-        filter.connect(gain);
-        gain.connect(ambientCtx.destination);
-        noise.start();
-        ambientSource = noise;
+        noise.connect(filter); filter.connect(gain); gain.connect(ambientCtx.destination);
+        noise.start(); ambientSource = noise;
       } catch (_) {}
     }
 
     function getLevelInfo(totalMins) {
       const xp = totalMins * 10;
-      if (xp >= 15000) return { label: '👑 Level 4 • Kutubxona Afsonasi', xp, nextXp: 15000, pct: 100 };
-      if (xp >= 6000) return { label: '⚡ Level 3 • Fokus Ustasi', xp, nextXp: 15000, pct: Math.round(((xp - 6000) / 9000) * 100) };
-      if (xp >= 1500) return { label: '📚 Level 2 • Tirishqoq Talaba', xp, nextXp: 6000, pct: Math.round(((xp - 1500) / 4500) * 100) };
-      return { label: '🌱 Level 1 • Boshlang‘ich', xp, nextXp: 1500, pct: Math.round((xp / 1500) * 100) };
+      if (xp >= 20000) return { label: '🎓 Rektor • Level 5', xp, nextXp: 20000, pct: 100 };
+      if (xp >= 10000) return { label: '🏛 Olim • Level 4', xp, nextXp: 20000, pct: Math.round(((xp - 10000) / 10000) * 100) };
+      if (xp >= 4500) return { label: '🔬 Tadqiqotchi • Level 3', xp, nextXp: 10000, pct: Math.round(((xp - 4500) / 5500) * 100) };
+      if (xp >= 1500) return { label: '📚 Kitobxon • Level 2', xp, nextXp: 4500, pct: Math.round(((xp - 1500) / 3000) * 100) };
+      return { label: '🌱 Talaba • Level 1', xp, nextXp: 1500, pct: Math.round((xp / 1500) * 100) };
     }
 
     function renderUserHeader() {
@@ -1407,12 +848,22 @@
       document.getElementById('sideUserName').textContent = `${state.user.first_name}${badge}`;
       document.getElementById('sideUserPoints').textContent = state.user.points;
       document.getElementById('heroCoins').textContent = state.user.points;
+      document.getElementById('goldenHourChip').style.display = state.goldenHour ? 'inline-block' : 'none';
 
       const goal = state.user.daily_goal_minutes || 60;
       const pct = Math.min(100, Math.round((state.todayStats.minutes / goal) * 100));
       document.getElementById('goalLabel').textContent = `${state.todayStats.minutes} / ${goal} daq`;
       document.getElementById('goalPercent').textContent = `${pct}%`;
       document.getElementById('goalFill').style.width = `${pct}%`;
+
+      if (state.user.exam_date && state.user.exam_name) {
+        const diffDays = Math.ceil((new Date(state.user.exam_date) - new Date()) / (1000 * 60 * 60 * 24));
+        document.getElementById('examCountdownText').textContent = diffDays >= 0 ? `${diffDays} kun qoldi` : 'O‘tib ketdi';
+        document.getElementById('examNameSub').textContent = state.user.exam_name;
+      } else {
+        document.getElementById('examCountdownText').textContent = 'Belgilanmagan';
+        document.getElementById('examNameSub').textContent = 'Sana qo‘shish';
+      }
 
       const heroAvatar = document.getElementById('heroAvatar');
       heroAvatar.textContent = (state.user.first_name || 'T')[0].toUpperCase();
@@ -1422,14 +873,17 @@
       const lvl = getLevelInfo(state.user.total_minutes);
       document.getElementById('heroLevel').textContent = lvl.label;
       document.getElementById('xpLabel').textContent = `${lvl.xp} XP`;
-      document.getElementById('xpNextLabel').textContent = lvl.pct === 100 ? 'Maksimal daraja!' : `Keyingi daraja: ${lvl.nextXp} XP`;
+      document.getElementById('xpNextLabel').textContent = lvl.pct === 100 ? 'Maksimal unvon!' : `Keyingi unvon: ${lvl.nextXp} XP`;
       document.getElementById('xpFill').style.width = `${lvl.pct}%`;
 
       document.getElementById('statTodayMins').textContent = `${state.todayStats.minutes} daq`;
       document.getElementById('statTotalMins').textContent = `${state.user.total_minutes} daq`;
       document.getElementById('statSessions').textContent = `${state.user.sessions_completed} ta`;
       document.getElementById('statStreak').textContent = `${state.user.streak_days} kun`;
+      document.getElementById('statFreezeSub').textContent = `🔥 Streak (❄️ ${state.user.streak_freezes})`;
       document.getElementById('reminderToggle').checked = Boolean(state.user.reminders_enabled);
+      document.getElementById('bellSelect').value = state.user.bell_sound || 'chime';
+      document.getElementById('leagueSelect').value = state.user.league || '';
 
       renderWeeklyChart();
       renderAchievements();
@@ -1441,20 +895,17 @@
       const maxMins = Math.max(30, ...state.weeklyStats.map((d) => d.minutes));
       container.innerHTML = '';
       state.weeklyStats.forEach((d, idx) => {
-        const heightPx = Math.max(6, Math.round((d.minutes / maxMins) * 76));
+        const heightPx = Math.max(6, Math.round((d.minutes / maxMins) * 74));
         const col = document.createElement('div');
         col.className = 'w-col';
-        col.innerHTML = `
-          <div class="w-val">${d.minutes || ''}</div>
-          <div class="w-bar ${idx === state.weeklyStats.length - 1 ? 'today' : ''}" style="height:${heightPx}px"></div>
-          <div class="w-lbl">${d.label}</div>
-        `;
+        col.innerHTML = `<div class="w-val">${d.minutes || ''}</div><div class="w-bar ${idx === state.weeklyStats.length - 1 ? 'today' : ''}" style="height:${heightPx}px"></div><div class="w-lbl">${d.label}</div>`;
         container.appendChild(col);
       });
     }
 
     function renderAchievements() {
       if (!state.user) return;
+      const sb = state.user.secret_badges || [];
       const achs = [
         { icon: '🚀', title: 'Ilk Qadam', ok: state.user.sessions_completed >= 1 },
         { icon: '⏱', title: '1 Soat Fokus', ok: state.user.total_minutes >= 60 },
@@ -1462,10 +913,10 @@
         { icon: '🎯', title: 'Kunlik Maqsad', ok: state.todayStats.minutes >= (state.user.daily_goal_minutes || 60) },
         { icon: '🎨', title: 'Ilk Bezak', ok: (state.user.unlocked_items || []).length > 2 },
         { icon: '👑', title: '10 Soat Ustasi', ok: state.user.total_minutes >= 600 },
+        { icon: '🌅', title: 'Tonggi Qush', ok: sb.includes('🌅 Tonggi Qush') },
+        { icon: '🦉', title: 'Tungi Boyqush', ok: sb.includes('🦉 Tungi Boyqush') },
       ];
-      const unlockedCount = achs.filter((a) => a.ok).length;
-      document.getElementById('achCountLabel').textContent = `${unlockedCount}/${achs.length}`;
-
+      document.getElementById('achCountLabel').textContent = `${achs.filter((a) => a.ok).length}/${achs.length}`;
       const grid = document.getElementById('achievementsGrid');
       grid.innerHTML = '';
       achs.forEach((a) => {
@@ -1479,66 +930,51 @@
     function renderTodos() {
       localStorage.setItem('birgaoqi_todos', JSON.stringify(state.todos));
       const list = document.getElementById('todoList');
-      list.innerHTML = '';
-      if (!state.todos.length) {
-        list.innerHTML = '<div style="font-size:12px;color:var(--text-secondary);">Hozircha vazifa qo‘shilmagan.</div>';
-        return;
-      }
+      list.innerHTML = state.todos.length ? '' : '<div style="font-size:12px;color:var(--text-secondary);">Hozircha vazifa qo‘shilmagan.</div>';
       state.todos.forEach((t, idx) => {
         const item = document.createElement('div');
         item.className = `todo-item ${t.done ? 'done' : ''}`;
-        item.innerHTML = `
-          <div class="todo-left">
-            <input type="checkbox" ${t.done ? 'checked' : ''} style="accent-color:#2F6B4F;" />
-            <span>${t.text}</span>
-          </div>
-          <button class="todo-del" aria-label="O‘chirish">×</button>
-        `;
-        item.querySelector('.todo-left').onclick = () => {
-          haptic('light');
-          state.todos[idx].done = !state.todos[idx].done;
-          renderTodos();
-        };
-        item.querySelector('.todo-del').onclick = () => {
-          state.todos.splice(idx, 1);
-          renderTodos();
-        };
+        item.innerHTML = `<div class="todo-left"><input type="checkbox" ${t.done ? 'checked' : ''} style="accent-color:#2F6B4F;" /><span>${t.text}</span></div><button class="todo-del">×</button>`;
+        item.querySelector('.todo-left').onclick = () => { haptic('light'); state.todos[idx].done = !state.todos[idx].done; renderTodos(); };
+        item.querySelector('.todo-del').onclick = () => { state.todos.splice(idx, 1); renderTodos(); };
         list.appendChild(item);
       });
+    }
+
+    async function loadWall() {
+      try {
+        const data = await api('/api/wall');
+        const list = document.getElementById('wallList');
+        list.innerHTML = data.notes.length ? '' : '<div style="font-size:12px;color:var(--text-secondary);">Birinchi bo‘lib fikr qoldiring!</div>';
+        data.notes.forEach((n) => {
+          const div = document.createElement('div');
+          div.style.cssText = 'padding:8px 10px;background:var(--bg);border-radius:10px;font-size:12px;';
+          div.innerHTML = `<b>${n.author_name}:</b> ${n.text}`;
+          list.appendChild(div);
+        });
+      } catch (_) {}
     }
 
     function renderRooms() {
       const container = document.getElementById('roomsList');
       container.innerHTML = '';
-
       state.rooms.forEach((room) => {
         const btn = document.createElement('button');
         btn.className = `room-pill ${room.id === state.activeRoomId ? 'active' : ''}`;
-        const count = state.roomCounts[room.id] || 0;
-        btn.innerHTML = `<span>${room.emoji} ${room.name}</span><span class="count">${count}</span>`;
+        btn.innerHTML = `<span>${room.emoji} ${room.name}</span><span class="count">${state.roomCounts[room.id] || 0}</span>`;
         btn.onclick = () => {
-          if (state.focusing) {
-            showAlert('Taymer ishlayotganda xonani almashtirib bo‘lmaydi.');
-            return;
-          }
+          if (state.focusing) return showAlert('Taymer ishlayotganda xonani almashtirib bo‘lmaydi.');
           haptic('light');
           state.activeRoomId = room.id;
-          renderRooms();
-          renderRoomMembers();
-          sendPresence();
+          renderRooms(); renderRoomMembers(); sendPresence();
         };
         container.appendChild(btn);
       });
-
       const createBtn = document.createElement('button');
       createBtn.className = 'room-pill create-btn';
       createBtn.textContent = '+ Shaxsiy xona';
       createBtn.onclick = () => {
-        if (state.focusing) {
-          showAlert('Taymer ishlayotganda yangi xona ochib bo‘lmaydi.');
-          return;
-        }
-        haptic('light');
+        if (state.focusing) return showAlert('Taymer ishlayotganda yangi xona ochib bo‘lmaydi.');
         document.getElementById('createRoomModal').classList.add('open');
       };
       container.appendChild(createBtn);
@@ -1553,64 +989,70 @@
     function renderRoomMembers() {
       const members = state.roomsData[state.activeRoomId] || [];
       document.getElementById('roomCountLabel').textContent = `${members.length} kishi`;
-      document.getElementById('teamBonusChip').style.display = members.length >= 2 ? 'block' : 'none';
-
+      document.getElementById('teamBonusChip').style.display = members.length >= 2 ? 'inline-block' : 'none';
       const list = document.getElementById('roomMembersList');
       if (!members.length) {
         list.innerHTML = '<div class="user-row"><span class="user-meta">Hozircha bu xonada hech kim yo‘q. Birinchi bo‘ling!</span></div>';
         return;
       }
-
       list.innerHTML = '';
       members.forEach((m) => {
         const isSelf = state.user && Number(m.telegram_id) === Number(state.user.telegram_id);
         const badge = m.active_badge && m.active_badge !== 'none' ? ` ${m.active_badge}` : '';
         const frameClass = m.active_frame && m.active_frame !== 'default' ? `frame-${m.active_frame}` : '';
         const taskLine = m.study_task ? `📖 ${m.study_task}` : (m.focusing ? 'Fokusda' : 'Xonada');
-
         let statusHtml = '<span class="idle-badge">Kutmoqda</span>';
         if (m.focusing && m.endsAt) {
           const leftMins = Math.max(1, Math.ceil((m.endsAt - Date.now()) / 60000));
           statusHtml = `<span class="live-badge"><span class="live-dot"></span>${leftMins} daq</span>`;
         }
-
         const cheersHtml = !isSelf
-          ? `<button class="cheer-btn" data-uid="${m.telegram_id}" data-emoji="👏" aria-label="Qarsak">👏</button>
-             <button class="cheer-btn" data-uid="${m.telegram_id}" data-emoji="🔥" aria-label="Olov">🔥</button>`
+          ? `<button class="cheer-btn" data-uid="${m.telegram_id}" data-emoji="👏">👏</button><button class="cheer-btn" data-uid="${m.telegram_id}" data-emoji="🔥">🔥</button>`
           : '';
-
         const row = document.createElement('div');
         row.className = 'user-row';
-        row.innerHTML = `
-          <div class="user-left">
-            <div class="avatar ${frameClass}">${(m.first_name || 'T')[0].toUpperCase()}</div>
-            <div style="min-width:0;">
-              <div class="user-name">${m.first_name}${badge}</div>
-              <div class="user-meta">${taskLine}</div>
-            </div>
-          </div>
-          <div class="member-right">
-            ${cheersHtml}
-            ${statusHtml}
-          </div>
-        `;
+        row.innerHTML = `<div class="user-left"><div class="avatar ${frameClass}">${(m.first_name || 'T')[0].toUpperCase()}</div><div style="min-width:0;"><div class="user-name">${m.first_name}${badge}</div><div class="user-meta">${taskLine}</div></div></div><div class="member-right">${cheersHtml}${statusHtml}</div>`;
         row.querySelectorAll('.cheer-btn').forEach((btn) => {
-          btn.onclick = () => sendCheer(btn.dataset.uid, btn.dataset.emoji);
+          btn.onclick = (e) => { e.stopPropagation(); sendCheer(btn.dataset.uid, btn.dataset.emoji); };
         });
+        row.onclick = () => openUserProfile(m.telegram_id);
         list.appendChild(row);
       });
+    }
+
+    async function openUserProfile(userId) {
+      try {
+        const data = await api(`/api/user/${userId}`);
+        const p = data.profile;
+        state.viewingUserId = p.telegram_id;
+        const av = document.getElementById('pubAvatar');
+        av.textContent = (p.first_name || 'T')[0].toUpperCase();
+        av.className = `avatar ${p.active_frame !== 'default' ? `frame-${p.active_frame}` : ''}`;
+        document.getElementById('pubName').textContent = `${p.first_name}${p.active_badge !== 'none' ? ' ' + p.active_badge : ''}`;
+        document.getElementById('pubLeague').textContent = p.league || 'Liga tanlanmagan';
+        document.getElementById('pubMins').textContent = `${p.total_minutes} daq`;
+        document.getElementById('pubStreak').textContent = `🔥 ${p.streak_days}`;
+        document.getElementById('pubBadges').textContent = p.secret_badges.length ? p.secret_badges.join(' • ') : 'Yashirin nishonlar yo‘q';
+
+        const btn = document.getElementById('toggleFriendBtn');
+        if (state.user && Number(p.telegram_id) === Number(state.user.telegram_id)) {
+          btn.style.display = 'none';
+        } else {
+          btn.style.display = 'block';
+          const isFriend = state.user?.friends?.includes(p.telegram_id);
+          btn.textContent = isFriend ? 'Do‘stlardan chiqarish' : '+ Do‘stga qo‘shish';
+        }
+        document.getElementById('userProfileModal').classList.add('open');
+      } catch (_) {}
     }
 
     function updateTimerUI(remainingSec, totalOverrideSec = null) {
       const totalSec = totalOverrideSec || state.selectedMinutes * 60;
       const mins = Math.floor(remainingSec / 60);
       const secs = remainingSec % 60;
-      document.getElementById('timerDisplay').textContent =
-        `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
-
+      document.getElementById('timerDisplay').textContent = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
       const progress = 1 - remainingSec / totalSec;
-      const offset = CIRCUMFERENCE * (1 - progress);
-      document.getElementById('ringProgress').style.strokeDashoffset = state.focusing ? offset : 0;
+      document.getElementById('ringProgress').style.strokeDashoffset = state.focusing ? CIRCUMFERENCE * (1 - progress) : 0;
     }
 
     function playChime() {
@@ -1618,28 +1060,24 @@
         const ctx = new (window.AudioContext || window.webkitAudioContext)();
         const osc = ctx.createOscillator();
         const gain = ctx.createGain();
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(587.33, ctx.currentTime);
-        osc.frequency.exponentialRampToValueAtTime(880, ctx.currentTime + 0.25);
-        gain.gain.setValueAtTime(0.15, ctx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.8);
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-        osc.start();
-        osc.stop(ctx.currentTime + 0.8);
+        const bell = state.user?.bell_sound || 'chime';
+        if (bell === 'gong') { osc.type = 'triangle'; osc.frequency.setValueAtTime(220, ctx.currentTime); }
+        else if (bell === 'piano') { osc.type = 'sine'; osc.frequency.setValueAtTime(523.25, ctx.currentTime); }
+        else { osc.type = 'sine'; osc.frequency.setValueAtTime(587.33, ctx.currentTime); osc.frequency.exponentialRampToValueAtTime(880, ctx.currentTime + 0.25); }
+        gain.gain.setValueAtTime(0.18, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 1.1);
+        osc.connect(gain); gain.connect(ctx.destination);
+        osc.start(); osc.stop(ctx.currentTime + 1.1);
       } catch (_) {}
     }
 
     function stopTimerLocally(statusText = 'Boshlashga tayyor') {
       clearInterval(state.timerInterval);
-      state.focusing = false;
-      state.isBreakMode = false;
-      state.endsAt = null;
-      state.leftAppAt = null;
+      state.focusing = false; state.isBreakMode = false; state.endsAt = null; state.leftAppAt = null;
       document.getElementById('ringProgress').classList.remove('break-mode');
+      document.getElementById('flashcardBox').style.display = 'none';
       const btn = document.getElementById('toggleTimerBtn');
-      btn.textContent = 'Fokusni boshlash';
-      btn.className = 'main-btn btn-start';
+      btn.textContent = 'Fokusni boshlash'; btn.className = 'main-btn btn-start';
       document.getElementById('timerStatus').textContent = statusText;
       document.querySelectorAll('.preset-btn').forEach((b) => (b.disabled = false));
       updateTimerUI(state.selectedMinutes * 60);
@@ -1649,51 +1087,39 @@
     async function completeSession() {
       const wasBreak = state.isBreakMode;
       stopTimerLocally(wasBreak ? 'Tanaffus tugadi!' : 'Sessiya yakunlandi!');
-      playChime();
-      haptic('medium');
-
+      playChime(); haptic('medium');
       if (wasBreak) {
         document.getElementById('startBreakBtn').style.display = 'none';
-        showAlert('☕ Tanaffus tugadi! Yangi fokus sessiyasini boshlashingiz mumkin.');
-        return;
+        return showAlert('☕ Tanaffus tugadi! Yangi fokus sessiyasini boshlashingiz mumkin.');
       }
-
       document.getElementById('startBreakBtn').style.display = 'block';
       try {
         const res = await api('/api/session/complete', 'POST', {
-          roomId: state.activeRoomId,
-          durationMinutes: state.selectedMinutes,
-          studyTask: state.studyTask,
+          roomId: state.activeRoomId, durationMinutes: state.selectedMinutes, studyTask: state.studyTask,
         });
-        state.user = res.user;
-        state.todayStats = res.todayStats;
-        state.weeklyStats = res.weeklyStats || state.weeklyStats;
-        renderUserHeader();
-        renderShop();
-        sendPresence();
-        const bonusNote = res.hasTeamBonus ? ' (+20% jamoaviy bonus!)' : '';
-        showCheerToast(`🎉 +${res.pointsEarned} ball qo‘shildi${bonusNote}`);
-      } catch (err) {
-        showAlert(err.message);
-      }
+        state.user = res.user; state.todayStats = res.todayStats; state.weeklyStats = res.weeklyStats || state.weeklyStats;
+        renderUserHeader(); renderShop(); sendPresence();
+        let msg = `🎉 +${res.pointsEarned} ball`;
+        if (res.goldenHour) msg += ' (2x Oltin soat!)';
+        if (res.newSecretBadge) msg += ` • Yangi nishon: ${res.newSecretBadge}`;
+        if (res.usedFreeze) msg += ' • ❄️ Streak Freeze ishlatildi';
+        showCheerToast(msg);
+      } catch (err) { showAlert(err.message); }
     }
 
     function startBreakTimer() {
       if (state.focusing) return;
       haptic('light');
       document.getElementById('startBreakBtn').style.display = 'none';
-      state.focusing = true;
-      state.isBreakMode = true;
-      const breakSec = 5 * 60;
-      state.endsAt = Date.now() + breakSec * 1000;
+      document.getElementById('flashcardBox').style.display = 'block';
+      state.focusing = true; state.isBreakMode = true;
+      const breakSec = 5 * 60; state.endsAt = Date.now() + breakSec * 1000;
       document.getElementById('ringProgress').classList.add('break-mode');
       const btn = document.getElementById('toggleTimerBtn');
-      btn.textContent = 'Tanaffusni tugatish';
-      btn.className = 'main-btn btn-stop';
+      btn.textContent = 'Tanaffusni tugatish'; btn.className = 'main-btn btn-stop';
       document.getElementById('timerStatus').textContent = '☕ Dam olish vaqti...';
       document.querySelectorAll('.preset-btn').forEach((b) => (b.disabled = true));
       sendPresence();
-
       state.timerInterval = setInterval(() => {
         const left = Math.max(0, Math.ceil((state.endsAt - Date.now()) / 1000));
         updateTimerUI(left, breakSec);
@@ -1705,16 +1131,13 @@
       haptic('medium');
       document.getElementById('startBreakBtn').style.display = 'none';
       if (!state.focusing) {
-        state.focusing = true;
-        state.isBreakMode = false;
+        state.focusing = true; state.isBreakMode = false;
         state.endsAt = Date.now() + state.selectedMinutes * 60 * 1000;
         const btn = document.getElementById('toggleTimerBtn');
-        btn.textContent = 'To‘xtatish (ball berilmaydi)';
-        btn.className = 'main-btn btn-stop';
+        btn.textContent = 'To‘xtatish (ball berilmaydi)'; btn.className = 'main-btn btn-stop';
         document.getElementById('timerStatus').textContent = 'Chalg‘imang, fokusdasiz...';
         document.querySelectorAll('.preset-btn').forEach((b) => (b.disabled = true));
         sendPresence();
-
         state.timerInterval = setInterval(() => {
           const left = Math.max(0, Math.ceil((state.endsAt - Date.now()) / 1000));
           updateTimerUI(left);
@@ -1727,9 +1150,8 @@
 
     document.addEventListener('visibilitychange', () => {
       if (!state.focusing || state.isBreakMode) return;
-      if (document.hidden) {
-        state.leftAppAt = Date.now();
-      } else if (state.leftAppAt) {
+      if (document.hidden) state.leftAppAt = Date.now();
+      else if (state.leftAppAt) {
         const awaySec = (Date.now() - state.leftAppAt) / 1000;
         state.leftAppAt = null;
         if (awaySec > 15) {
@@ -1743,71 +1165,56 @@
       const podium = document.getElementById('podiumGrid');
       const list = document.getElementById('leaderboardList');
       const myBanner = document.getElementById('myRankBanner');
-      podium.innerHTML = '';
-      list.innerHTML = '<div class="user-row"><span class="user-meta">Yuklanmoqda...</span></div>';
+      podium.innerHTML = ''; list.innerHTML = '<div class="user-row"><span class="user-meta">Yuklanmoqda...</span></div>';
       myBanner.style.display = 'none';
 
       try {
         const data = await api(`/api/leaderboard?period=${state.leaderboardPeriod}`);
         const rows = data.leaderboard || [];
         if (!rows.length) {
-          list.innerHTML = '<div class="user-row"><span class="user-meta">Hozircha natijalar yo‘q. Birinchi bo‘lib sessiya tugating!</span></div>';
+          list.innerHTML = '<div class="user-row"><span class="user-meta">Hozircha natijalar yo‘q.</span></div>';
+          return;
+        }
+
+        if (state.leaderboardPeriod === 'leagues') {
+          list.innerHTML = '';
+          rows.forEach((l, i) => {
+            const medal = i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : `#${i + 1}`;
+            const row = document.createElement('div');
+            row.className = 'user-row';
+            row.innerHTML = `<div class="user-left"><strong style="width:28px;">${medal}</strong><div><div class="user-name">🏛 ${l.league}</div><div class="user-meta">${l.members} ta a’zo</div></div></div><div class="live-badge">${l.minutes} daq</div>`;
+            list.appendChild(row);
+          });
           return;
         }
 
         if (state.user) {
           const myIdx = rows.findIndex((r) => Number(r.telegram_id) === Number(state.user.telegram_id));
           myBanner.style.display = 'flex';
-          if (myIdx !== -1) {
-            document.getElementById('myRankText').textContent = `#${myIdx + 1} • ${state.user.first_name}`;
-            document.getElementById('myRankMins').textContent = `${rows[myIdx].minutes} daq`;
-          } else {
-            document.getElementById('myRankText').textContent = 'Top 30 dan tashqarida';
-            document.getElementById('myRankMins').textContent = `${state.leaderboardPeriod === 'today' ? state.todayStats.minutes : state.user.total_minutes} daq`;
-          }
+          document.getElementById('myRankText').textContent = myIdx !== -1 ? `#${myIdx + 1} • ${state.user.first_name}` : 'Top 30 dan tashqarida';
+          document.getElementById('myRankMins').textContent = `${myIdx !== -1 ? rows[myIdx].minutes : (state.leaderboardPeriod === 'today' ? state.todayStats.minutes : state.user.total_minutes)} daq`;
         }
 
         const top3 = rows.slice(0, 3);
-        const podiumOrder = [
-          { idx: 1, medal: '🥈', cls: 'podium-2' },
-          { idx: 0, medal: '🥇', cls: 'podium-1' },
-          { idx: 2, medal: '🥉', cls: 'podium-3' },
-        ];
-        podiumOrder.forEach(({ idx, medal, cls }) => {
-          const u = top3[idx];
-          if (!u) return;
+        [{ idx: 1, medal: '🥈', cls: 'podium-2' }, { idx: 0, medal: '🥇', cls: 'podium-1' }, { idx: 2, medal: '🥉', cls: 'podium-3' }].forEach(({ idx, medal, cls }) => {
+          const u = top3[idx]; if (!u) return;
           const badge = u.active_badge && u.active_badge !== 'none' ? ` ${u.active_badge}` : '';
           const frameClass = u.active_frame && u.active_frame !== 'default' ? `frame-${u.active_frame}` : '';
           const card = document.createElement('div');
           card.className = `glass-card podium-card ${cls}`;
-          card.innerHTML = `
-            <div class="podium-rank">${medal}</div>
-            <div class="avatar ${frameClass}">${(u.first_name || 'T')[0].toUpperCase()}</div>
-            <div class="podium-name">${u.first_name}${badge}</div>
-            <div class="podium-mins">${u.minutes} daq</div>
-            <div class="podium-xp">${u.minutes * 10} XP</div>
-          `;
+          card.innerHTML = `<div class="podium-rank">${medal}</div><div class="avatar ${frameClass}">${(u.first_name || 'T')[0].toUpperCase()}</div><div class="podium-name">${u.first_name}${badge}</div><div class="podium-mins">${u.minutes} daq</div><div class="podium-xp">${u.minutes * 10} XP</div>`;
+          card.onclick = () => openUserProfile(u.telegram_id);
           podium.appendChild(card);
         });
 
         list.innerHTML = '';
         rows.slice(3).forEach((u, i) => {
-          const rank = i + 4;
           const badge = u.active_badge && u.active_badge !== 'none' ? ` ${u.active_badge}` : '';
           const frameClass = u.active_frame && u.active_frame !== 'default' ? `frame-${u.active_frame}` : '';
           const row = document.createElement('div');
           row.className = 'user-row';
-          row.innerHTML = `
-            <div class="user-left">
-              <strong style="width:26px;font-size:14px;color:var(--text-secondary);">#${rank}</strong>
-              <div class="avatar ${frameClass}">${(u.first_name || 'T')[0].toUpperCase()}</div>
-              <div style="min-width:0;">
-                <div class="user-name">${u.first_name}${badge}</div>
-                <div class="user-meta">${u.minutes * 10} XP</div>
-              </div>
-            </div>
-            <div class="live-badge">${u.minutes} daq</div>
-          `;
+          row.innerHTML = `<div class="user-left"><strong style="width:26px;font-size:14px;color:var(--text-secondary);">#${i + 4}</strong><div class="avatar ${frameClass}">${(u.first_name || 'T')[0].toUpperCase()}</div><div style="min-width:0;"><div class="user-name">${u.first_name}${badge}</div><div class="user-meta">${u.league || `${u.minutes * 10} XP`}</div></div></div><div class="live-badge">${u.minutes} daq</div>`;
+          row.onclick = () => openUserProfile(u.telegram_id);
           list.appendChild(row);
         });
       } catch (err) {
@@ -1819,37 +1226,20 @@
       if (!state.user) return;
       const grid = document.getElementById('shopGrid');
       grid.innerHTML = '';
-
       state.shopItems.forEach((item) => {
-        const unlocked = state.user.unlocked_items.includes(item.id);
-        const equipped =
-          (item.type === 'frame' && state.user.active_frame === item.key) ||
-          (item.type === 'badge' && state.user.active_badge === item.key);
-
+        const isConsumable = item.type === 'consumable';
+        const unlocked = !isConsumable && state.user.unlocked_items.includes(item.id);
+        const equipped = (item.type === 'frame' && state.user.active_frame === item.key) || (item.type === 'badge' && state.user.active_badge === item.key);
         const card = document.createElement('div');
         card.className = 'glass-card shop-item';
-        card.innerHTML = `
-          <div class="shop-preview">${item.preview}</div>
-          <div class="shop-name">${item.name}</div>
-          <button class="shop-btn ${equipped ? 'equipped' : ''}">
-            ${equipped ? 'Tanlangan ✓' : unlocked ? 'Tanlash' : `🪙 ${item.price} ball`}
-          </button>
-        `;
-
+        card.innerHTML = `<div class="shop-preview">${item.preview}</div><div class="shop-name">${item.name}</div><button class="shop-btn ${equipped ? 'equipped' : ''}">${equipped ? 'Tanlangan ✓' : unlocked ? 'Tanlash' : `🪙 ${item.price} ball`}</button>`;
         card.querySelector('button').onclick = async () => {
           if (equipped) return;
           haptic('light');
           try {
-            const res = unlocked
-              ? await api('/api/shop/equip', 'POST', { itemId: item.id })
-              : await api('/api/shop/buy', 'POST', { itemId: item.id });
-            state.user = res.user;
-            renderUserHeader();
-            renderShop();
-            sendPresence();
-          } catch (err) {
-            showAlert(err.message);
-          }
+            const res = unlocked ? await api('/api/shop/equip', 'POST', { itemId: item.id }) : await api('/api/shop/buy', 'POST', { itemId: item.id });
+            state.user = res.user; renderUserHeader(); renderShop(); sendPresence();
+          } catch (err) { showAlert(err.message); }
         };
         grid.appendChild(card);
       });
@@ -1859,182 +1249,133 @@
       if (!state.user) return;
       haptic('light');
       const canvas = document.createElement('canvas');
-      canvas.width = 720;
-      canvas.height = 900;
+      canvas.width = 720; canvas.height = 900;
       const ctx = canvas.getContext('2d');
-
-      ctx.fillStyle = '#F7F3EA';
-      ctx.fillRect(0, 0, 720, 900);
-
-      ctx.fillStyle = 'rgba(47, 107, 79, 0.1)';
-      ctx.beginPath();
-      ctx.arc(140, 180, 190, 0, Math.PI * 2);
-      ctx.fill();
-
-      ctx.fillStyle = 'rgba(192, 86, 33, 0.09)';
-      ctx.beginPath();
-      ctx.arc(580, 700, 210, 0, Math.PI * 2);
-      ctx.fill();
-
-      ctx.fillStyle = '#2F6B4F';
-      ctx.font = 'bold 30px sans-serif';
-      ctx.fillText('📚 BirgaO‘qi', 56, 86);
-
-      ctx.fillStyle = '#5E6860';
-      ctx.font = '22px sans-serif';
-      ctx.fillText(`@${state.botUsername}`, 56, 122);
-
+      ctx.fillStyle = '#F7F3EA'; ctx.fillRect(0, 0, 720, 900);
+      ctx.fillStyle = '#2F6B4F'; ctx.font = 'bold 30px sans-serif'; ctx.fillText('📚 BirgaO‘qi', 56, 86);
+      ctx.fillStyle = '#5E6860'; ctx.font = '22px sans-serif'; ctx.fillText(`@${state.botUsername}`, 56, 122);
       const badge = state.user.active_badge !== 'none' ? ` ${state.user.active_badge}` : '';
-      ctx.fillStyle = '#232924';
-      ctx.font = 'bold 46px sans-serif';
-      ctx.fillText(`${state.user.first_name}${badge}`, 56, 232);
-
-      ctx.fillStyle = '#5E6860';
-      ctx.font = '24px sans-serif';
-      ctx.fillText('Bugungi fokus natijam', 56, 274);
-
-      ctx.fillStyle = '#C05621';
-      ctx.font = 'bold 124px sans-serif';
-      ctx.fillText(`${state.todayStats.minutes}`, 56, 434);
-
-      ctx.fillStyle = '#232924';
-      ctx.font = 'bold 34px sans-serif';
-      ctx.fillText('DAQIQA CHALG‘IMASDAN', 56, 488);
-
-      ctx.fillStyle = '#FFFDF8';
-      ctx.fillRect(56, 560, 290, 150);
-      ctx.fillRect(374, 560, 290, 150);
-
-      ctx.fillStyle = '#C05621';
-      ctx.font = 'bold 46px sans-serif';
-      ctx.fillText(`🔥 ${state.user.streak_days} kun`, 82, 635);
-      ctx.fillStyle = '#5E6860';
-      ctx.font = '22px sans-serif';
-      ctx.fillText('Streak', 82, 680);
-
-      ctx.fillStyle = '#2F6B4F';
-      ctx.font = 'bold 46px sans-serif';
-      ctx.fillText(`${state.user.total_minutes} daq`, 400, 635);
-      ctx.fillStyle = '#5E6860';
-      ctx.font = '22px sans-serif';
-      ctx.fillText('Umumiy o‘qish', 400, 680);
-
-      ctx.fillStyle = '#5E6860';
-      ctx.font = '22px sans-serif';
-      ctx.fillText(`Sen ham birga o‘qi: t.me/${state.botUsername}`, 56, 825);
-
+      ctx.fillStyle = '#232924'; ctx.font = 'bold 46px sans-serif'; ctx.fillText(`${state.user.first_name}${badge}`, 56, 232);
+      ctx.fillStyle = '#5E6860'; ctx.font = '24px sans-serif'; ctx.fillText('Bugungi fokus natijam', 56, 274);
+      ctx.fillStyle = '#C05621'; ctx.font = 'bold 124px sans-serif'; ctx.fillText(`${state.todayStats.minutes}`, 56, 434);
+      ctx.fillStyle = '#232924'; ctx.font = 'bold 34px sans-serif'; ctx.fillText('DAQIQA CHALG‘IMASDAN', 56, 488);
+      ctx.fillStyle = '#FFFDF8'; ctx.fillRect(56, 560, 290, 150); ctx.fillRect(374, 560, 290, 150);
+      ctx.fillStyle = '#C05621'; ctx.font = 'bold 46px sans-serif'; ctx.fillText(`🔥 ${state.user.streak_days} kun`, 82, 635);
+      ctx.fillStyle = '#5E6860'; ctx.font = '22px sans-serif'; ctx.fillText('Streak', 82, 680);
+      ctx.fillStyle = '#2F6B4F'; ctx.font = 'bold 46px sans-serif'; ctx.fillText(`${state.user.total_minutes} daq`, 400, 635);
+      ctx.fillStyle = '#5E6860'; ctx.font = '22px sans-serif'; ctx.fillText('Umumiy o‘qish', 400, 680);
+      ctx.fillStyle = '#5E6860'; ctx.font = '22px sans-serif'; ctx.fillText(`Sen ham birga o‘qi: t.me/${state.botUsername}`, 56, 825);
       const dataUrl = canvas.toDataURL('image/png');
       document.getElementById('storyPreviewImg').src = dataUrl;
       document.getElementById('downloadStoryLink').href = dataUrl;
       document.getElementById('storyModal').classList.add('open');
     }
 
-    function showAlert(msg) {
-      if (tg?.showAlert) tg.showAlert(msg);
-      else alert(msg);
-    }
+    function showAlert(msg) { if (tg?.showAlert) tg.showAlert(msg); else alert(msg); }
 
     function switchTab(tabId) {
       haptic('light');
-      document.querySelectorAll('.nav-btn, .side-nav-btn').forEach((b) => {
-        b.classList.toggle('active', b.dataset.tab === tabId);
-      });
-      document.querySelectorAll('.tab-panel').forEach((p) => {
-        p.classList.toggle('active', p.id === tabId);
-      });
+      document.querySelectorAll('.nav-btn, .side-nav-btn').forEach((b) => b.classList.toggle('active', b.dataset.tab === tabId));
+      document.querySelectorAll('.tab-panel').forEach((p) => p.classList.toggle('active', p.id === tabId));
       if (tabId === 'tab-leaderboard') loadLeaderboard();
     }
 
-    document.querySelectorAll('.nav-btn, .side-nav-btn').forEach((btn) => {
-      btn.onclick = () => switchTab(btn.dataset.tab);
-    });
+    document.querySelectorAll('.nav-btn, .side-nav-btn').forEach((btn) => { btn.onclick = () => switchTab(btn.dataset.tab); });
+    document.getElementById('studyTaskInput').addEventListener('input', (e) => { state.studyTask = e.target.value; sendPresence(); });
 
-    document.getElementById('studyTaskInput').addEventListener('input', (e) => {
-      state.studyTask = e.target.value;
-      sendPresence();
-    });
+    document.getElementById('matchBuddyBtn').onclick = () => {
+      if (state.focusing) return showAlert('Taymer ishlayotganda xonani almashtirib bo‘lmaydi.');
+      const sorted = [...state.rooms].sort((a, b) => (state.roomCounts[b.id] || 0) - (state.roomCounts[a.id] || 0));
+      const best = sorted.find((r) => (state.roomCounts[r.id] || 0) >= 1) || sorted[0];
+      if (best) {
+        state.activeRoomId = best.id;
+        renderRooms(); renderRoomMembers(); sendPresence();
+        showCheerToast(`🤝 Siz "${best.name}" xonasiga qo‘shildingiz!`);
+      }
+    };
+
+    document.getElementById('flashcardBox').onclick = () => {
+      fcIndex = (fcIndex + 1) % FLASHCARDS.length;
+      document.getElementById('fcWord').textContent = FLASHCARDS[fcIndex].w;
+      document.getElementById('fcDef').textContent = FLASHCARDS[fcIndex].d;
+    };
 
     document.getElementById('addTodoBtn').onclick = () => {
       const inp = document.getElementById('todoInput');
-      const val = inp.value.trim();
-      if (!val) return;
-      haptic('light');
-      state.todos.push({ text: val, done: false });
-      inp.value = '';
-      renderTodos();
+      if (!inp.value.trim()) return;
+      state.todos.push({ text: inp.value.trim(), done: false });
+      inp.value = ''; renderTodos();
     };
 
-    document.getElementById('openGoalModal').onclick = () => {
-      haptic('light');
-      document.getElementById('goalModal').classList.add('open');
+    document.getElementById('postWallBtn').onclick = async () => {
+      const inp = document.getElementById('wallInput');
+      if (!inp.value.trim()) return;
+      try {
+        await api('/api/wall', 'POST', { text: inp.value.trim() });
+        inp.value = ''; loadWall();
+      } catch (err) { showAlert(err.message); }
     };
-    document.getElementById('closeGoalModal').onclick = () => {
-      document.getElementById('goalModal').classList.remove('open');
-    };
+
+    document.getElementById('openGoalModal').onclick = () => document.getElementById('goalModal').classList.add('open');
+    document.getElementById('closeGoalModal').onclick = () => document.getElementById('goalModal').classList.remove('open');
     document.querySelectorAll('.goal-opt-btn').forEach((btn) => {
       btn.onclick = async () => {
-        try {
-          const res = await api('/api/user/goal', 'POST', { minutes: Number(btn.dataset.goal) });
-          state.user = res.user;
-          renderUserHeader();
-          document.getElementById('goalModal').classList.remove('open');
-        } catch (err) {
-          showAlert(err.message);
-        }
+        const res = await api('/api/user/goal', 'POST', { minutes: Number(btn.dataset.goal) });
+        state.user = res.user; renderUserHeader(); document.getElementById('goalModal').classList.remove('open');
       };
     });
+
+    document.getElementById('openExamModal').onclick = () => {
+      document.getElementById('examNameInput').value = state.user?.exam_name || '';
+      document.getElementById('examDateInput').value = state.user?.exam_date || '';
+      document.getElementById('examModal').classList.add('open');
+    };
+    document.getElementById('closeExamModal').onclick = () => document.getElementById('examModal').classList.remove('open');
+    document.getElementById('saveExamBtn').onclick = async () => {
+      const res = await api('/api/user/exam', 'POST', {
+        examName: document.getElementById('examNameInput').value,
+        examDate: document.getElementById('examDateInput').value,
+      });
+      state.user = res.user; renderUserHeader(); document.getElementById('examModal').classList.remove('open');
+    };
+
+    document.getElementById('closePubModal').onclick = () => document.getElementById('userProfileModal').classList.remove('open');
+    document.getElementById('toggleFriendBtn').onclick = async () => {
+      if (!state.viewingUserId) return;
+      const res = await api('/api/friends/toggle', 'POST', { friendId: state.viewingUserId });
+      state.user = res.user;
+      document.getElementById('toggleFriendBtn').textContent = res.added ? 'Do‘stlardan chiqarish' : '+ Do‘stga qo‘shish';
+      showCheerToast(res.added ? '🤝 Do‘stlar ro‘yxatiga qo‘shildi!' : 'Do‘stlardan olib tashlandi');
+    };
 
     document.querySelectorAll('.preset-btn').forEach((btn) => {
       btn.onclick = () => {
         if (state.focusing) return;
-        haptic('light');
         document.querySelectorAll('.preset-btn').forEach((b) => b.classList.remove('active'));
-        btn.classList.add('active');
-        state.selectedMinutes = Number(btn.dataset.mins);
-        updateTimerUI(state.selectedMinutes * 60);
+        btn.classList.add('active'); state.selectedMinutes = Number(btn.dataset.mins); updateTimerUI(state.selectedMinutes * 60);
       };
     });
-
-    document.querySelectorAll('.ambient-btn').forEach((btn) => {
-      btn.onclick = () => setAmbientSound(btn.dataset.sound);
-    });
-
+    document.querySelectorAll('.ambient-btn').forEach((btn) => { btn.onclick = () => setAmbientSound(btn.dataset.sound); });
     document.getElementById('toggleTimerBtn').onclick = toggleTimer;
     document.getElementById('startBreakBtn').onclick = startBreakTimer;
 
     document.querySelectorAll('.seg-btn').forEach((btn) => {
       btn.onclick = () => {
-        haptic('light');
         document.querySelectorAll('.seg-btn').forEach((b) => b.classList.remove('active'));
-        btn.classList.add('active');
-        state.leaderboardPeriod = btn.dataset.period;
-        loadLeaderboard();
+        btn.classList.add('active'); state.leaderboardPeriod = btn.dataset.period; loadLeaderboard();
       };
     });
 
-    document.getElementById('cancelRoomModal').onclick = () => {
-      document.getElementById('createRoomModal').classList.remove('open');
-    };
-
+    document.getElementById('cancelRoomModal').onclick = () => document.getElementById('createRoomModal').classList.remove('open');
     document.getElementById('confirmCreateRoom').onclick = async () => {
       const name = document.getElementById('newRoomNameInput').value.trim();
       if (!name) return showAlert('Xona nomini kiriting');
-      try {
-        const res = await api('/api/rooms/create', 'POST', { name });
-        state.rooms.push(res.room);
-        state.activeRoomId = res.room.id;
-        document.getElementById('newRoomNameInput').value = '';
-        document.getElementById('createRoomModal').classList.remove('open');
-        renderRooms();
-        renderRoomMembers();
-        sendPresence();
-
-        const shareUrl = `https://t.me/share/url?url=${encodeURIComponent(res.inviteUrl)}&text=${encodeURIComponent(`📚 "${res.room.name}" xonasida birga dars qilaylik! (+20% jamoaviy bonus)`)}`;
-        if (tg?.openTelegramLink) tg.openTelegramLink(shareUrl);
-        else showAlert(`Xona yaratildi! Havola: ${res.inviteUrl}`);
-      } catch (err) {
-        showAlert(err.message);
-      }
+      const res = await api('/api/rooms/create', 'POST', { name });
+      state.rooms.push(res.room); state.activeRoomId = res.room.id;
+      document.getElementById('newRoomNameInput').value = ''; document.getElementById('createRoomModal').classList.remove('open');
+      renderRooms(); renderRoomMembers(); sendPresence();
+      const shareUrl = `https://t.me/share/url?url=${encodeURIComponent(res.inviteUrl)}&text=${encodeURIComponent(`📚 "${res.room.name}" xonasida birga dars qilaylik!`)}`;
+      if (tg?.openTelegramLink) tg.openTelegramLink(shareUrl);
     };
 
     document.getElementById('inviteRoomBtn').onclick = () => {
@@ -2043,56 +1384,42 @@
       const inviteUrl = `https://t.me/${state.botUsername}?startapp=${activeRoom.id}`;
       const shareUrl = `https://t.me/share/url?url=${encodeURIComponent(inviteUrl)}&text=${encodeURIComponent(`📚 "${activeRoom.name}" xonasida birga dars qilaylik!`)}`;
       if (tg?.openTelegramLink) tg.openTelegramLink(shareUrl);
-      else window.open(shareUrl, '_blank');
     };
 
     document.getElementById('shareStatsBtn').onclick = () => {
-      const shareText =
-        `📚 Bugun BirgaO‘qi da ${state.todayStats.minutes} daqiqa chalg‘imasdan o‘qidim! ` +
-        `🔥 Streak: ${state.user?.streak_days || 0} kun.\nSen ham qo‘shil:`;
+      const shareText = `📚 Bugun BirgaO‘qi da ${state.todayStats.minutes} daqiqa o‘qidim! 🔥 Streak: ${state.user?.streak_days || 0} kun.`;
       const shareUrl = `https://t.me/share/url?url=${encodeURIComponent(`https://t.me/${state.botUsername}`)}&text=${encodeURIComponent(shareText)}`;
       if (tg?.openTelegramLink) tg.openTelegramLink(shareUrl);
-      else window.open(shareUrl, '_blank');
     };
 
     document.getElementById('storyCardBtn').onclick = generateStoryCard;
-    document.getElementById('closeStoryModal').onclick = () => {
-      document.getElementById('storyModal').classList.remove('open');
-    };
-
+    document.getElementById('closeStoryModal').onclick = () => document.getElementById('storyModal').classList.remove('open');
     document.getElementById('reminderToggle').addEventListener('change', async (e) => {
-      try {
-        const res = await api('/api/user/reminders', 'POST', { enabled: e.target.checked });
-        state.user = res.user;
-      } catch (err) {
-        showAlert(err.message);
-      }
+      const res = await api('/api/user/reminders', 'POST', { enabled: e.target.checked }); state.user = res.user;
+    });
+    document.getElementById('leagueSelect').addEventListener('change', async (e) => {
+      const res = await api('/api/user/league', 'POST', { league: e.target.value }); state.user = res.user;
+    });
+    document.getElementById('bellSelect').addEventListener('change', async (e) => {
+      const res = await api('/api/user/bell', 'POST', { bellSound: e.target.value }); state.user = res.user; playChime();
     });
 
     (async () => {
       try {
         const qs = startParam ? `?startRoom=${encodeURIComponent(startParam)}` : '';
         const data = await api(`/api/bootstrap${qs}`);
-        state.user = data.user;
-        state.todayStats = data.todayStats;
-        state.weeklyStats = data.weeklyStats || [];
-        state.rooms = data.rooms;
-        if (data.joinedPrivateRoom) {
-          state.rooms.push(data.joinedPrivateRoom);
-          state.activeRoomId = data.joinedPrivateRoom.id;
-        }
-        state.shopItems = data.shopItems;
-        state.botUsername = data.botUsername;
+        state.user = data.user; state.todayStats = data.todayStats; state.weeklyStats = data.weeklyStats || [];
+        state.rooms = data.rooms; state.leagues = data.leagues || []; state.goldenHour = Boolean(data.goldenHour);
+        if (data.joinedPrivateRoom) { state.rooms.push(data.joinedPrivateRoom); state.activeRoomId = data.joinedPrivateRoom.id; }
+        state.shopItems = data.shopItems; state.botUsername = data.botUsername;
 
-        renderUserHeader();
-        renderRooms();
-        renderShop();
-        renderTodos();
+        const lSelect = document.getElementById('leagueSelect');
+        lSelect.innerHTML = '<option value="">Tanlanmagan</option>' + state.leagues.map((l) => `<option value="${l}">${l}</option>`).join('');
+
+        renderUserHeader(); renderRooms(); renderShop(); renderTodos(); loadWall();
         updateTimerUI(state.selectedMinutes * 60);
         connectWS();
-      } catch (err) {
-        showAlert(err.message);
-      }
+      } catch (err) { showAlert(err.message); }
     })();
   </script>
 </body>

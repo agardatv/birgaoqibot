@@ -27,7 +27,8 @@ if (!BOT_TOKEN && !DEV_MODE) {
 // ==========================================
 // 1. DATABASE (Built-in node:sqlite)
 // ==========================================
-const db = new DatabaseSync(path.join(__dirname, 'birgaoqi.db'));
+const DB_PATH = path.join(__dirname, 'birgaoqi.db');
+const db = new DatabaseSync(DB_PATH);
 db.exec('PRAGMA journal_mode = WAL;');
 
 db.exec(`
@@ -46,6 +47,13 @@ db.exec(`
     reminders_enabled INTEGER DEFAULT 1,
     last_reminded_date TEXT DEFAULT '',
     daily_goal_minutes INTEGER DEFAULT 60,
+    league TEXT DEFAULT '',
+    exam_name TEXT DEFAULT '',
+    exam_date TEXT DEFAULT '',
+    streak_freezes INTEGER DEFAULT 0,
+    bell_sound TEXT DEFAULT 'chime',
+    friends TEXT DEFAULT '[]',
+    secret_badges TEXT DEFAULT '[]',
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP
   );
 
@@ -66,12 +74,27 @@ db.exec(`
     creator_id INTEGER NOT NULL,
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP
   );
+
+  CREATE TABLE IF NOT EXISTS wall_notes (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    telegram_id INTEGER NOT NULL,
+    author_name TEXT NOT NULL,
+    text TEXT NOT NULL,
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+  );
 `);
 
 const safeMigrations = [
   "ALTER TABLE users ADD COLUMN reminders_enabled INTEGER DEFAULT 1",
   "ALTER TABLE users ADD COLUMN last_reminded_date TEXT DEFAULT ''",
   "ALTER TABLE users ADD COLUMN daily_goal_minutes INTEGER DEFAULT 60",
+  "ALTER TABLE users ADD COLUMN league TEXT DEFAULT ''",
+  "ALTER TABLE users ADD COLUMN exam_name TEXT DEFAULT ''",
+  "ALTER TABLE users ADD COLUMN exam_date TEXT DEFAULT ''",
+  "ALTER TABLE users ADD COLUMN streak_freezes INTEGER DEFAULT 0",
+  "ALTER TABLE users ADD COLUMN bell_sound TEXT DEFAULT 'chime'",
+  "ALTER TABLE users ADD COLUMN friends TEXT DEFAULT '[]'",
+  "ALTER TABLE users ADD COLUMN secret_badges TEXT DEFAULT '[]'",
   "ALTER TABLE sessions ADD COLUMN study_task TEXT DEFAULT ''",
 ];
 for (const sql of safeMigrations) {
@@ -87,11 +110,16 @@ const PUBLIC_ROOMS = [
   { id: 'night-owls', name: 'Tungi Smena', emoji: '🌙', desc: 'Kechki samarali o‘qish' },
 ];
 
+const LEAGUES = [
+  'TATU', 'TDYU', 'O‘zMU', 'TDIU', 'Westminster (WIUT)', 'INHA', 'Prezident maktabi', 'Maktab o‘quvchisi', 'Mustaqil o‘rganuvchi'
+];
+
 const SHOP_ITEMS = [
+  { id: 'item_freeze', type: 'consumable', key: 'freeze', name: 'Streak Freeze (Himoya)', price: 300, preview: '❄️' },
   { id: 'frame_amber', type: 'frame', key: 'amber', name: 'Oltin Chiroq', price: 100, preview: '🟡' },
-  { id: 'frame_cyan', type: 'frame', key: 'cyan', name: 'Kiber Fokus', price: 200, preview: '🔵' },
-  { id: 'frame_emerald', type: 'frame', key: 'emerald', name: 'Zumrad Zehn', price: 350, preview: '🟢' },
-  { id: 'frame_royal', type: 'frame', key: 'royal', name: 'Qirollik Toji', price: 600, preview: '🟣' },
+  { id: 'frame_cyan', type: 'frame', key: 'cyan', name: 'Zumrad Ramka', price: 200, preview: '🟢' },
+  { id: 'frame_emerald', type: 'frame', key: 'emerald', name: 'O‘rmon Ruhi', price: 350, preview: '🌿' },
+  { id: 'frame_royal', type: 'frame', key: 'royal', name: 'Terrakota Toji', price: 600, preview: '🟠' },
   { id: 'badge_fire', type: 'badge', key: '🔥', name: 'Olovli Fokus', price: 80, preview: '🔥' },
   { id: 'badge_owl', type: 'badge', key: '🦉', name: 'Donishmand Boyqush', price: 150, preview: '🦉' },
   { id: 'badge_bolt', type: 'badge', key: '⚡', name: 'Tezkor Aql', price: 250, preview: '⚡' },
@@ -110,6 +138,15 @@ function getUzTodayDateString() {
 
 function getUzYesterdayDateString() {
   return getUzDateOffset(-1).toISOString().slice(0, 10);
+}
+
+function getUzTwoDaysAgoDateString() {
+  return getUzDateOffset(-2).toISOString().slice(0, 10);
+}
+
+function isGoldenHourUz() {
+  const uzHour = getUzDateOffset(0).getUTCHours();
+  return uzHour === 21; // 21:00 - 21:59 Tashkent time
 }
 
 function getWeeklyStats(telegramId) {
@@ -152,12 +189,17 @@ function upsertUser(tgUser) {
   return db.prepare('SELECT * FROM users WHERE telegram_id = ?').get(tgUser.id);
 }
 
+function safeJsonArray(str, fallback = []) {
+  try {
+    const parsed = JSON.parse(str || '[]');
+    return Array.isArray(parsed) ? parsed : fallback;
+  } catch (_) {
+    return fallback;
+  }
+}
+
 function formatUser(row) {
   if (!row) return null;
-  let unlocked = ['frame_default', 'badge_none'];
-  try {
-    unlocked = JSON.parse(row.unlocked_items || '[]');
-  } catch (_) {}
   return {
     telegram_id: row.telegram_id,
     first_name: row.first_name,
@@ -169,9 +211,16 @@ function formatUser(row) {
     last_study_date: row.last_study_date,
     active_frame: row.active_frame,
     active_badge: row.active_badge,
-    unlocked_items: unlocked,
+    unlocked_items: safeJsonArray(row.unlocked_items, ['frame_default', 'badge_none']),
     reminders_enabled: Boolean(row.reminders_enabled),
     daily_goal_minutes: row.daily_goal_minutes || 60,
+    league: row.league || '',
+    exam_name: row.exam_name || '',
+    exam_date: row.exam_date || '',
+    streak_freezes: row.streak_freezes || 0,
+    bell_sound: row.bell_sound || 'chime',
+    friends: safeJsonArray(row.friends, []),
+    secret_badges: safeJsonArray(row.secret_badges, []),
   };
 }
 
@@ -222,9 +271,7 @@ function authMiddleware(req, res, next) {
 
 function adminMiddleware(req, res, next) {
   const key = req.headers['x-admin-key'] || '';
-  if (ADMIN_KEY && key === ADMIN_KEY) {
-    return next();
-  }
+  if (ADMIN_KEY && key === ADMIN_KEY) return next();
   const initData = req.headers['x-telegram-init-data'] || '';
   if (BOT_TOKEN && initData) {
     const tgUser = verifyTelegramInitData(initData);
@@ -233,9 +280,7 @@ function adminMiddleware(req, res, next) {
       return next();
     }
   }
-  if (DEV_MODE) {
-    return next();
-  }
+  if (DEV_MODE) return next();
   return res.status(403).json({ error: 'Admin huquqi talab qilinadi' });
 }
 
@@ -280,17 +325,17 @@ app.get('/api/bootstrap', authMiddleware, (req, res) => {
     todayStats,
     weeklyStats: getWeeklyStats(user.telegram_id),
     rooms: PUBLIC_ROOMS,
+    leagues: LEAGUES,
     joinedPrivateRoom,
     shopItems: SHOP_ITEMS,
     botUsername: BOT_USERNAME,
+    goldenHour: isGoldenHourUz(),
   });
 });
 
 app.post('/api/rooms/create', authMiddleware, (req, res) => {
   const rawName = String(req.body.name || '').trim().slice(0, 32);
-  if (!rawName) {
-    return res.status(400).json({ error: 'Xona nomini kiriting' });
-  }
+  if (!rawName) return res.status(400).json({ error: 'Xona nomini kiriting' });
 
   const user = upsertUser(req.tgUser);
   const roomId = `rm_${crypto.randomBytes(3).toString('hex')}`;
@@ -313,13 +358,25 @@ app.post('/api/rooms/create', authMiddleware, (req, res) => {
 });
 
 app.get('/api/leaderboard', authMiddleware, (req, res) => {
-  const period = req.query.period === 'today' ? 'today' : 'all';
+  const period = req.query.period === 'today' ? 'today' : req.query.period === 'leagues' ? 'leagues' : 'all';
   const today = getUzTodayDateString();
+
+  if (period === 'leagues') {
+    const leagueRows = db.prepare(`
+      SELECT league, COUNT(*) AS members, COALESCE(SUM(total_minutes), 0) AS minutes
+      FROM users
+      WHERE league != ''
+      GROUP BY league
+      ORDER BY minutes DESC
+      LIMIT 20
+    `).all();
+    return res.json({ period, leaderboard: leagueRows });
+  }
 
   let rows;
   if (period === 'today') {
     rows = db.prepare(`
-      SELECT u.telegram_id, u.first_name, u.username, u.active_frame, u.active_badge,
+      SELECT u.telegram_id, u.first_name, u.username, u.active_frame, u.active_badge, u.league,
              COALESCE(SUM(s.duration_minutes), 0) AS minutes
       FROM users u
       JOIN sessions s ON u.telegram_id = s.telegram_id
@@ -330,7 +387,7 @@ app.get('/api/leaderboard', authMiddleware, (req, res) => {
     `).all(today);
   } else {
     rows = db.prepare(`
-      SELECT telegram_id, first_name, username, active_frame, active_badge,
+      SELECT telegram_id, first_name, username, active_frame, active_badge, league,
              total_minutes AS minutes, points, streak_days
       FROM users
       ORDER BY total_minutes DESC
@@ -339,6 +396,70 @@ app.get('/api/leaderboard', authMiddleware, (req, res) => {
   }
 
   res.json({ period, leaderboard: rows });
+});
+
+app.get('/api/user/:id', authMiddleware, (req, res) => {
+  const targetId = Number(req.params.id);
+  const row = db.prepare('SELECT * FROM users WHERE telegram_id = ?').get(targetId);
+  if (!row) return res.status(404).json({ error: 'Foydalanuvchi topilmadi' });
+  const u = formatUser(row);
+  res.json({
+    profile: {
+      telegram_id: u.telegram_id,
+      first_name: u.first_name,
+      total_minutes: u.total_minutes,
+      sessions_completed: u.sessions_completed,
+      streak_days: u.streak_days,
+      active_frame: u.active_frame,
+      active_badge: u.active_badge,
+      league: u.league,
+      secret_badges: u.secret_badges,
+    },
+  });
+});
+
+app.post('/api/friends/toggle', authMiddleware, (req, res) => {
+  const friendId = Number(req.body.friendId);
+  const user = formatUser(upsertUser(req.tgUser));
+  if (!friendId || friendId === user.telegram_id) {
+    return res.status(400).json({ error: 'Noto‘g‘ri do‘st ID' });
+  }
+  const exists = user.friends.includes(friendId);
+  const nextFriends = exists
+    ? user.friends.filter((id) => id !== friendId)
+    : [...user.friends, friendId];
+
+  db.prepare('UPDATE users SET friends = ? WHERE telegram_id = ?').run(JSON.stringify(nextFriends), user.telegram_id);
+  const updated = formatUser(db.prepare('SELECT * FROM users WHERE telegram_id = ?').get(user.telegram_id));
+  res.json({ added: !exists, user: updated });
+});
+
+app.get('/api/wall', authMiddleware, (_req, res) => {
+  const notes = db.prepare(`
+    SELECT id, author_name, text, created_at
+    FROM wall_notes
+    ORDER BY id DESC
+    LIMIT 15
+  `).all();
+  res.json({ notes });
+});
+
+app.post('/api/wall', authMiddleware, (req, res) => {
+  const text = String(req.body.text || '').trim().slice(0, 120);
+  if (!text) return res.status(400).json({ error: 'Matn kiriting' });
+  const user = upsertUser(req.tgUser);
+  db.prepare(`
+    INSERT INTO wall_notes (telegram_id, author_name, text)
+    VALUES (?, ?, ?)
+  `).run(user.telegram_id, user.first_name, text);
+
+  const notes = db.prepare(`
+    SELECT id, author_name, text, created_at
+    FROM wall_notes
+    ORDER BY id DESC
+    LIMIT 15
+  `).all();
+  res.json({ notes });
 });
 
 app.post('/api/session/complete', authMiddleware, (req, res) => {
@@ -352,24 +473,48 @@ app.post('/api/session/complete', authMiddleware, (req, res) => {
 
   const cleanRoomId = String(roomId || 'quiet-library');
   const cleanTask = String(studyTask || '').trim().slice(0, 60);
-  const user = upsertUser(req.tgUser);
+  const user = formatUser(upsertUser(req.tgUser));
 
   const snapshot = buildRoomSnapshot();
   const roomParticipants = snapshot.roomsData[cleanRoomId] || [];
   const hasTeamBonus = roomParticipants.length >= 2;
-  const basePoints = mins * 2;
-  const pointsEarned = hasTeamBonus ? Math.round(basePoints * 1.2) : basePoints;
+  const goldenHour = isGoldenHourUz();
+
+  let pointsEarned = mins * 2;
+  if (hasTeamBonus) pointsEarned = Math.round(pointsEarned * 1.2);
+  if (goldenHour) pointsEarned = pointsEarned * 2;
 
   const today = getUzTodayDateString();
   const yesterday = getUzYesterdayDateString();
+  const twoDaysAgo = getUzTwoDaysAgoDateString();
 
   let newStreak = user.streak_days || 0;
+  let freezesLeft = user.streak_freezes || 0;
+  let usedFreeze = false;
+
   if (user.last_study_date === today) {
     newStreak = Math.max(1, newStreak);
   } else if (user.last_study_date === yesterday) {
     newStreak += 1;
+  } else if (user.last_study_date === twoDaysAgo && freezesLeft > 0) {
+    freezesLeft -= 1;
+    newStreak += 1;
+    usedFreeze = true;
   } else {
     newStreak = 1;
+  }
+
+  // Secret badges check (Tashkent time)
+  const uzHour = getUzDateOffset(0).getUTCHours();
+  const secretBadges = [...user.secret_badges];
+  let newSecretBadge = null;
+  if (uzHour >= 5 && uzHour < 8 && !secretBadges.includes('🌅 Tonggi Qush')) {
+    secretBadges.push('🌅 Tonggi Qush');
+    newSecretBadge = '🌅 Tonggi Qush';
+  }
+  if ((uzHour >= 23 || uzHour < 2) && !secretBadges.includes('🦉 Tungi Boyqush')) {
+    secretBadges.push('🦉 Tungi Boyqush');
+    newSecretBadge = '🦉 Tungi Boyqush';
   }
 
   db.exec('BEGIN');
@@ -385,9 +530,11 @@ app.post('/api/session/complete', authMiddleware, (req, res) => {
           total_minutes = total_minutes + ?,
           sessions_completed = sessions_completed + 1,
           streak_days = ?,
-          last_study_date = ?
+          streak_freezes = ?,
+          last_study_date = ?,
+          secret_badges = ?
       WHERE telegram_id = ?
-    `).run(pointsEarned, mins, newStreak, today, user.telegram_id);
+    `).run(pointsEarned, mins, newStreak, freezesLeft, today, JSON.stringify(secretBadges), user.telegram_id);
 
     db.exec('COMMIT');
   } catch (err) {
@@ -405,6 +552,9 @@ app.post('/api/session/complete', authMiddleware, (req, res) => {
   res.json({
     pointsEarned,
     hasTeamBonus,
+    goldenHour,
+    usedFreeze,
+    newSecretBadge,
     user: updatedUser,
     todayStats,
     weeklyStats: getWeeklyStats(user.telegram_id),
@@ -414,21 +564,39 @@ app.post('/api/session/complete', authMiddleware, (req, res) => {
 app.post('/api/user/goal', authMiddleware, (req, res) => {
   const allowedGoals = [30, 60, 90, 120, 180];
   const mins = Number(req.body.minutes);
-  if (!allowedGoals.includes(mins)) {
-    return res.status(400).json({ error: 'Noto‘g‘ri maqsad qiymati' });
-  }
+  if (!allowedGoals.includes(mins)) return res.status(400).json({ error: 'Noto‘g‘ri maqsad qiymati' });
   const user = upsertUser(req.tgUser);
   db.prepare('UPDATE users SET daily_goal_minutes = ? WHERE telegram_id = ?').run(mins, user.telegram_id);
-  const updatedUser = formatUser(db.prepare('SELECT * FROM users WHERE telegram_id = ?').get(user.telegram_id));
-  res.json({ user: updatedUser });
+  res.json({ user: formatUser(db.prepare('SELECT * FROM users WHERE telegram_id = ?').get(user.telegram_id)) });
+});
+
+app.post('/api/user/exam', authMiddleware, (req, res) => {
+  const examName = String(req.body.examName || '').trim().slice(0, 24);
+  const examDate = String(req.body.examDate || '').trim().slice(0, 10);
+  const user = upsertUser(req.tgUser);
+  db.prepare('UPDATE users SET exam_name = ?, exam_date = ? WHERE telegram_id = ?').run(examName, examDate, user.telegram_id);
+  res.json({ user: formatUser(db.prepare('SELECT * FROM users WHERE telegram_id = ?').get(user.telegram_id)) });
+});
+
+app.post('/api/user/league', authMiddleware, (req, res) => {
+  const league = String(req.body.league || '').trim().slice(0, 32);
+  const user = upsertUser(req.tgUser);
+  db.prepare('UPDATE users SET league = ? WHERE telegram_id = ?').run(league, user.telegram_id);
+  res.json({ user: formatUser(db.prepare('SELECT * FROM users WHERE telegram_id = ?').get(user.telegram_id)) });
+});
+
+app.post('/api/user/bell', authMiddleware, (req, res) => {
+  const bell = ['chime', 'piano', 'gong'].includes(req.body.bellSound) ? req.body.bellSound : 'chime';
+  const user = upsertUser(req.tgUser);
+  db.prepare('UPDATE users SET bell_sound = ? WHERE telegram_id = ?').run(bell, user.telegram_id);
+  res.json({ user: formatUser(db.prepare('SELECT * FROM users WHERE telegram_id = ?').get(user.telegram_id)) });
 });
 
 app.post('/api/user/reminders', authMiddleware, (req, res) => {
   const enabled = req.body.enabled ? 1 : 0;
   const user = upsertUser(req.tgUser);
   db.prepare('UPDATE users SET reminders_enabled = ? WHERE telegram_id = ?').run(enabled, user.telegram_id);
-  const updatedUser = formatUser(db.prepare('SELECT * FROM users WHERE telegram_id = ?').get(user.telegram_id));
-  res.json({ user: updatedUser });
+  res.json({ user: formatUser(db.prepare('SELECT * FROM users WHERE telegram_id = ?').get(user.telegram_id)) });
 });
 
 app.post('/api/shop/buy', authMiddleware, (req, res) => {
@@ -436,14 +604,18 @@ app.post('/api/shop/buy', authMiddleware, (req, res) => {
   const item = SHOP_ITEMS.find((i) => i.id === itemId);
   if (!item) return res.status(404).json({ error: 'Mahsulot topilmadi' });
 
-  const row = upsertUser(req.tgUser);
-  const user = formatUser(row);
+  const user = formatUser(upsertUser(req.tgUser));
+  if (user.points < item.price) return res.status(400).json({ error: 'Ballar yetarli emas' });
+
+  if (item.type === 'consumable' && item.key === 'freeze') {
+    db.prepare(`
+      UPDATE users SET points = points - ?, streak_freezes = streak_freezes + 1 WHERE telegram_id = ?
+    `).run(item.price, user.telegram_id);
+    return res.json({ user: formatUser(db.prepare('SELECT * FROM users WHERE telegram_id = ?').get(user.telegram_id)) });
+  }
 
   if (user.unlocked_items.includes(item.id)) {
     return res.status(400).json({ error: 'Bu bezak allaqachon sotib olingan' });
-  }
-  if (user.points < item.price) {
-    return res.status(400).json({ error: 'Ballar yetarli emas' });
   }
 
   const nextUnlocked = [...user.unlocked_items, item.id];
@@ -452,15 +624,11 @@ app.post('/api/shop/buy', authMiddleware, (req, res) => {
 
   db.prepare(`
     UPDATE users
-    SET points = points - ?,
-        unlocked_items = ?,
-        active_frame = ?,
-        active_badge = ?
+    SET points = points - ?, unlocked_items = ?, active_frame = ?, active_badge = ?
     WHERE telegram_id = ?
   `).run(item.price, JSON.stringify(nextUnlocked), frameVal, badgeVal, user.telegram_id);
 
-  const updatedUser = formatUser(db.prepare('SELECT * FROM users WHERE telegram_id = ?').get(user.telegram_id));
-  res.json({ user: updatedUser });
+  res.json({ user: formatUser(db.prepare('SELECT * FROM users WHERE telegram_id = ?').get(user.telegram_id)) });
 });
 
 app.post('/api/shop/equip', authMiddleware, (req, res) => {
@@ -478,13 +646,12 @@ app.post('/api/shop/equip', authMiddleware, (req, res) => {
     }
     if (item.type === 'frame') {
       db.prepare('UPDATE users SET active_frame = ? WHERE telegram_id = ?').run(item.key, user.telegram_id);
-    } else {
+    } else if (item.type === 'badge') {
       db.prepare('UPDATE users SET active_badge = ? WHERE telegram_id = ?').run(item.key, user.telegram_id);
     }
   }
 
-  const updatedUser = formatUser(db.prepare('SELECT * FROM users WHERE telegram_id = ?').get(user.telegram_id));
-  res.json({ user: updatedUser });
+  res.json({ user: formatUser(db.prepare('SELECT * FROM users WHERE telegram_id = ?').get(user.telegram_id)) });
 });
 
 // ==========================================
@@ -493,89 +660,48 @@ app.post('/api/shop/equip', authMiddleware, (req, res) => {
 app.get('/api/admin/overview', adminMiddleware, (req, res) => {
   const today = getUzTodayDateString();
   const totals = db.prepare(`
-    SELECT COUNT(*) AS totalUsers,
-           COALESCE(SUM(total_minutes), 0) AS totalMinutes,
-           COALESCE(SUM(sessions_completed), 0) AS totalSessions
+    SELECT COUNT(*) AS totalUsers, COALESCE(SUM(total_minutes), 0) AS totalMinutes, COALESCE(SUM(sessions_completed), 0) AS totalSessions
     FROM users
   `).get();
 
   const todayActive = db.prepare(`
-    SELECT COUNT(DISTINCT telegram_id) AS activeToday,
-           COALESCE(SUM(duration_minutes), 0) AS todayMinutes
+    SELECT COUNT(DISTINCT telegram_id) AS activeToday, COALESCE(SUM(duration_minutes), 0) AS todayMinutes
     FROM sessions
     WHERE date(completed_at, '+5 hours') = ?
   `).get(today);
 
   const recentSessions = db.prepare(`
-    SELECT s.id, s.room_id, s.study_task, s.duration_minutes, s.points_earned, s.completed_at,
-           u.first_name, u.username
-    FROM sessions s
-    JOIN users u ON s.telegram_id = u.telegram_id
-    ORDER BY s.id DESC
-    LIMIT 15
+    SELECT s.id, s.room_id, s.study_task, s.duration_minutes, s.points_earned, s.completed_at, u.first_name, u.username
+    FROM sessions s JOIN users u ON s.telegram_id = u.telegram_id
+    ORDER BY s.id DESC LIMIT 15
   `).all();
 
-  const privateRooms = db.prepare(`
-    SELECT id, name, creator_id, created_at
-    FROM private_rooms
-    ORDER BY created_at DESC
-    LIMIT 30
-  `).all();
-
+  const privateRooms = db.prepare('SELECT id, name, creator_id, created_at FROM private_rooms ORDER BY created_at DESC LIMIT 30').all();
   const snapshot = buildRoomSnapshot();
   const onlineCount = Object.values(snapshot.counts).reduce((a, b) => a + b, 0);
 
-  res.json({
-    totals,
-    todayActive,
-    onlineCount,
-    roomCounts: snapshot.counts,
-    recentSessions,
-    privateRooms,
-  });
+  res.json({ totals, todayActive, onlineCount, roomCounts: snapshot.counts, recentSessions, privateRooms });
 });
 
 app.get('/api/admin/users', adminMiddleware, (req, res) => {
   const q = String(req.query.q || '').trim();
-  let rows;
-  if (q) {
-    const like = `%${q}%`;
-    rows = db.prepare(`
-      SELECT telegram_id, first_name, username, points, total_minutes, sessions_completed, streak_days, created_at
-      FROM users
-      WHERE first_name LIKE ? OR username LIKE ? OR CAST(telegram_id AS TEXT) LIKE ?
-      ORDER BY total_minutes DESC
-      LIMIT 50
-    `).all(like, like, like);
-  } else {
-    rows = db.prepare(`
-      SELECT telegram_id, first_name, username, points, total_minutes, sessions_completed, streak_days, created_at
-      FROM users
-      ORDER BY total_minutes DESC
-      LIMIT 50
-    `).all();
-  }
+  const like = `%${q}%`;
+  const rows = q
+    ? db.prepare(`SELECT telegram_id, first_name, username, points, total_minutes, sessions_completed, streak_days, created_at FROM users WHERE first_name LIKE ? OR username LIKE ? OR CAST(telegram_id AS TEXT) LIKE ? ORDER BY total_minutes DESC LIMIT 50`).all(like, like, like)
+    : db.prepare(`SELECT telegram_id, first_name, username, points, total_minutes, sessions_completed, streak_days, created_at FROM users ORDER BY total_minutes DESC LIMIT 50`).all();
   res.json({ users: rows });
 });
 
 app.post('/api/admin/users/points', adminMiddleware, (req, res) => {
   const telegramId = Number(req.body.telegramId);
   const delta = Number(req.body.delta);
-  if (!telegramId || Number.isNaN(delta)) {
-    return res.status(400).json({ error: 'Noto‘g‘ri ma’lumot' });
-  }
-  db.prepare(`
-    UPDATE users
-    SET points = MAX(0, points + ?)
-    WHERE telegram_id = ?
-  `).run(delta, telegramId);
-  const updated = db.prepare('SELECT * FROM users WHERE telegram_id = ?').get(telegramId);
-  res.json({ user: formatUser(updated) });
+  if (!telegramId || Number.isNaN(delta)) return res.status(400).json({ error: 'Noto‘g‘ri ma’lumot' });
+  db.prepare('UPDATE users SET points = MAX(0, points + ?) WHERE telegram_id = ?').run(delta, telegramId);
+  res.json({ user: formatUser(db.prepare('SELECT * FROM users WHERE telegram_id = ?').get(telegramId)) });
 });
 
 app.post('/api/admin/rooms/delete', adminMiddleware, (req, res) => {
-  const roomId = String(req.body.roomId || '');
-  db.prepare('DELETE FROM private_rooms WHERE id = ?').run(roomId);
+  db.prepare('DELETE FROM private_rooms WHERE id = ?').run(String(req.body.roomId || ''));
   res.json({ ok: true });
 });
 
@@ -584,17 +710,12 @@ app.post('/api/admin/rooms/delete', adminMiddleware, (req, res) => {
 // ==========================================
 const server = http.createServer(app);
 const wss = new WebSocket.Server({ server });
-
 const clients = new Map();
 
 function buildRoomSnapshot() {
   const counts = {};
   const roomsData = {};
-
-  for (const r of PUBLIC_ROOMS) {
-    counts[r.id] = 0;
-    roomsData[r.id] = [];
-  }
+  for (const r of PUBLIC_ROOMS) { counts[r.id] = 0; roomsData[r.id] = []; }
 
   const seenUsers = new Map();
   for (const state of clients.values()) {
@@ -603,10 +724,7 @@ function buildRoomSnapshot() {
   }
 
   for (const state of seenUsers.values()) {
-    if (!roomsData[state.roomId]) {
-      counts[state.roomId] = 0;
-      roomsData[state.roomId] = [];
-    }
+    if (!roomsData[state.roomId]) { counts[state.roomId] = 0; roomsData[state.roomId] = []; }
     counts[state.roomId] += 1;
     roomsData[state.roomId].push({
       telegram_id: state.telegram_id,
@@ -619,17 +737,13 @@ function buildRoomSnapshot() {
       durationMinutes: state.durationMinutes || 25,
     });
   }
-
   return { counts, roomsData };
 }
 
 function broadcastState() {
-  const snapshot = buildRoomSnapshot();
-  const payload = JSON.stringify({ type: 'state_update', ...snapshot });
+  const payload = JSON.stringify({ type: 'state_update', ...buildRoomSnapshot() });
   for (const ws of wss.clients) {
-    if (ws.readyState === WebSocket.OPEN) {
-      ws.send(payload);
-    }
+    if (ws.readyState === WebSocket.OPEN) ws.send(payload);
   }
 }
 
@@ -654,10 +768,7 @@ wss.on('connection', (ws) => {
         broadcastState();
       } else if (msg.type === 'cheer' && msg.toUserId && msg.emoji) {
         const sender = clients.get(ws);
-        if (!sender) return;
-        const allowedEmojis = ['👏', '🔥', '💪'];
-        if (!allowedEmojis.includes(msg.emoji)) return;
-
+        if (!sender || !['👏', '🔥', '💪'].includes(msg.emoji)) return;
         const payload = JSON.stringify({
           type: 'cheer_event',
           roomId: sender.roomId,
@@ -666,9 +777,7 @@ wss.on('connection', (ws) => {
           emoji: msg.emoji,
         });
         for (const clientWs of wss.clients) {
-          if (clientWs.readyState === WebSocket.OPEN) {
-            clientWs.send(payload);
-          }
+          if (clientWs.readyState === WebSocket.OPEN) clientWs.send(payload);
         }
       }
     } catch (_) {}
@@ -681,7 +790,7 @@ wss.on('connection', (ws) => {
 });
 
 // ==========================================
-// 5. TELEGRAM BOT & ADMIN BROADCAST
+// 5. TELEGRAM BOT, TOP-15, BACKUP & REMINDERS
 // ==========================================
 let bot = null;
 
@@ -705,7 +814,7 @@ if (BOT_TOKEN) {
           [{ text: '📚 Xonaga kirish (Mini App)', web_app: { url: WEBAPP_URL } }],
           [
             { text: '📊 Statistikam', callback_data: 'my_stats' },
-            { text: '🏆 Jonli reyting', callback_data: 'top_users' },
+            { text: '🏆 TOP-15 Reyting', callback_data: 'top_users' },
           ],
         ],
       },
@@ -719,7 +828,7 @@ if (BOT_TOKEN) {
     const totals = db.prepare('SELECT COUNT(*) AS users, COALESCE(SUM(total_minutes), 0) AS mins FROM users').get();
     bot.sendMessage(
       msg.chat.id,
-      `🛡 <b>BirgaO‘qi Admin Panel</b>\n\n👥 Foydalanuvchilar: <b>${totals.users}</b>\n⏱ Jami o‘qilgan: <b>${totals.mins} daqiqa</b>`,
+      `🛡 <b>BirgaO‘qi Admin Panel</b>\n\n👥 Foydalanuvchilar: <b>${totals.users}</b>\n⏱ Jami o‘qilgan: <b>${totals.mins} daqiqa</b>\n\nBazani yuklab olish uchun /backup yozing.`,
       {
         parse_mode: 'HTML',
         reply_markup: {
@@ -727,6 +836,15 @@ if (BOT_TOKEN) {
         },
       }
     );
+  });
+
+  bot.onText(/\/backup/, async (msg) => {
+    if (!ADMIN_IDS.includes(Number(msg.from.id))) return;
+    try {
+      await bot.sendDocument(msg.chat.id, DB_PATH, { caption: `💾 BirgaO‘qi DB backup (${getUzTodayDateString()})` });
+    } catch (err) {
+      bot.sendMessage(msg.chat.id, `❌ Backup xatosi: ${err.message}`);
+    }
   });
 
   function sendUserStats(chatId, tgUser) {
@@ -742,7 +860,7 @@ if (BOT_TOKEN) {
       `⏱ Bugungi fokus: <b>${todayRow.minutes} / ${user.daily_goal_minutes} daqiqa</b>\n` +
       `📚 Umumiy o‘qish: <b>${user.total_minutes} daqiqa</b>\n` +
       `✅ Tugatilgan sessiyalar: <b>${user.sessions_completed} ta</b>\n` +
-      `🔥 Streak: <b>${user.streak_days} kun</b>\n` +
+      `🔥 Streak: <b>${user.streak_days} kun</b> (❄️ ${user.streak_freezes} himoya)\n` +
       `🪙 Virtual ballar: <b>${user.points} ball</b>`;
 
     bot.sendMessage(chatId, text, {
@@ -758,7 +876,7 @@ if (BOT_TOKEN) {
       SELECT first_name, total_minutes, active_badge
       FROM users
       ORDER BY total_minutes DESC
-      LIMIT 10
+      LIMIT 15
     `).all();
 
     if (!rows.length) {
@@ -771,7 +889,7 @@ if (BOT_TOKEN) {
       return `${medal} <b>${r.first_name}</b>${badge} — ${r.total_minutes} daqiqa`;
     });
 
-    bot.sendMessage(chatId, `🏆 <b>Top 10 Fokusdoshlar:</b>\n\n${lines.join('\n')}`, {
+    bot.sendMessage(chatId, `🏆 <b>TOP-15 Fokusdoshlar:</b>\n\n${lines.join('\n')}`, {
       parse_mode: 'HTML',
       reply_markup: {
         inline_keyboard: [[{ text: '📚 Xonaga qo‘shilish', web_app: { url: WEBAPP_URL } }]],
@@ -785,11 +903,8 @@ if (BOT_TOKEN) {
 
   bot.on('callback_query', (query) => {
     bot.answerCallbackQuery(query.id).catch(() => {});
-    if (query.data === 'my_stats') {
-      sendUserStats(query.message.chat.id, query.from);
-    } else if (query.data === 'top_users') {
-      sendLeaderboard(query.message.chat.id);
-    }
+    if (query.data === 'my_stats') sendUserStats(query.message.chat.id, query.from);
+    else if (query.data === 'top_users') sendLeaderboard(query.message.chat.id);
   });
 
   bot.on('polling_error', (err) => {
@@ -797,7 +912,7 @@ if (BOT_TOKEN) {
   });
 
   setInterval(async () => {
-    const uzNow = new Date(Date.now() + 5 * 3600 * 1000);
+    const uzNow = getUzDateOffset(0);
     const uzHour = uzNow.getUTCHours();
     if (uzHour < 20 || uzHour >= 22) return;
 
@@ -805,10 +920,7 @@ if (BOT_TOKEN) {
     const atRiskUsers = db.prepare(`
       SELECT telegram_id, first_name, streak_days
       FROM users
-      WHERE reminders_enabled = 1
-        AND streak_days > 0
-        AND last_study_date != ?
-        AND last_reminded_date != ?
+      WHERE reminders_enabled = 1 AND streak_days > 0 AND last_study_date != ? AND last_reminded_date != ?
       LIMIT 50
     `).all(today, today);
 
@@ -832,12 +944,8 @@ if (BOT_TOKEN) {
 
 app.post('/api/admin/broadcast', adminMiddleware, async (req, res) => {
   const message = String(req.body.message || '').trim();
-  if (!message) {
-    return res.status(400).json({ error: 'Xabar matnini kiriting' });
-  }
-  if (!bot) {
-    return res.status(400).json({ error: 'Bot ulanmagan (BOT_TOKEN yo‘q)' });
-  }
+  if (!message) return res.status(400).json({ error: 'Xabar matnini kiriting' });
+  if (!bot) return res.status(400).json({ error: 'Bot ulanmagan (BOT_TOKEN yo‘q)' });
 
   const users = db.prepare('SELECT telegram_id FROM users').all();
   let sent = 0;
@@ -847,9 +955,7 @@ app.post('/api/admin/broadcast', adminMiddleware, async (req, res) => {
     try {
       await bot.sendMessage(u.telegram_id, message, {
         parse_mode: 'HTML',
-        reply_markup: {
-          inline_keyboard: [[{ text: '📚 Xonaga kirish', web_app: { url: WEBAPP_URL } }]],
-        },
+        reply_markup: { inline_keyboard: [[{ text: '📚 Xonaga kirish', web_app: { url: WEBAPP_URL } }]] },
       });
       sent += 1;
     } catch (_) {
