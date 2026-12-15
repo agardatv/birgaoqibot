@@ -644,6 +644,17 @@ app.post('/api/shop/equip', authMiddleware, (req, res) => {
     if (!item || !user.unlocked_items.includes(item.id)) {
       return res.status(400).json({ error: 'Bu bezak sizda ochilmagan' });
 
+    }
+    if (item.type === 'frame') {
+      db.prepare('UPDATE users SET active_frame = ? WHERE telegram_id = ?').run(item.key, user.telegram_id);
+    } else if (item.type === 'badge') {
+      db.prepare('UPDATE users SET active_badge = ? WHERE telegram_id = ?').run(item.key, user.telegram_id);
+    }
+  }
+
+  res.json({ user: formatUser(db.prepare('SELECT * FROM users WHERE telegram_id = ?').get(user.telegram_id)) });
+});
+
 app.post('/api/certificate/send', authMiddleware, async (req, res) => {
   const { imageBase64 } = req.body || {};
   if (!imageBase64 || typeof imageBase64 !== 'string') {
@@ -676,17 +687,6 @@ app.post('/api/certificate/send', authMiddleware, async (req, res) => {
     console.error('Certificate send error:', err.message);
     return res.status(500).json({ error: 'Bot chatiga yuborib bo‘lmadi. Avval botda /start bosing.' });
   }
-});
-
-    }
-    if (item.type === 'frame') {
-      db.prepare('UPDATE users SET active_frame = ? WHERE telegram_id = ?').run(item.key, user.telegram_id);
-    } else if (item.type === 'badge') {
-      db.prepare('UPDATE users SET active_badge = ? WHERE telegram_id = ?').run(item.key, user.telegram_id);
-    }
-  }
-
-  res.json({ user: formatUser(db.prepare('SELECT * FROM users WHERE telegram_id = ?').get(user.telegram_id)) });
 });
 
 // ==========================================
