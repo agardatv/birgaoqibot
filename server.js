@@ -1,0 +1,697 @@
+require('dotenv').config();
+
+const http = require('http');
+const path = require('path');
+const crypto = require('crypto');
+const { DatabaseSync } = require('node:sqlite');
+const express = require('express');
+const WebSocket = require('ws');
+const TelegramBot = require('node-telegram-bot-api');
+
+const PORT = Number(process.env.PORT) || 3000;
+const BOT_TOKEN = process.env.BOT_TOKEN || '';
+const WEBAPP_URL = process.env.WEBAPP_URL || `http://localhost:${PORT}`;
+const BOT_USERNAME = process.env.BOT_USERNAME || 'birgaoqibot';
+const DEV_MODE = process.env.DEV_MODE === 'true';
+
+if (!BOT_TOKEN && !DEV_MODE) {
+  console.error('❌ BOT_TOKEN .env faylida ko‘rsatilmagan!');
+  process.exit(1);
+}
+
+// ==========================================
+// 1. DATABASE (Built-in node:sqlite)
+// ==========================================
+const db = new DatabaseSync(path.join(__dirname, 'birgaoqi.db'));
+db.exec('PRAGMA journal_mode = WAL;');
+
+db.exec(`
+  CREATE TABLE IF NOT EXISTS users (
+    telegram_id INTEGER PRIMARY KEY,
+    first_name TEXT NOT NULL,
+    username TEXT DEFAULT '',
+    points INTEGER DEFAULT 0,
+    total_minutes INTEGER DEFAULT 0,
+    sessions_completed INTEGER DEFAULT 0,
+    streak_days INTEGER DEFAULT 0,
+    last_study_date TEXT DEFAULT '',
+    active_frame TEXT DEFAULT 'default',
+    active_badge TEXT DEFAULT 'none',
+    unlocked_items TEXT DEFAULT '["frame_default","badge_none"]',
+    reminders_enabled INTEGER DEFAULT 1,
+    last_reminded_date TEXT DEFAULT '',
+    daily_goal_minutes INTEGER DEFAULT 60,
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+  );
+
+  CREATE TABLE IF NOT EXISTS sessions (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    telegram_id INTEGER NOT NULL,
+    room_id TEXT NOT NULL,
+    study_task TEXT DEFAULT '',
+    duration_minutes INTEGER NOT NULL,
+    points_earned INTEGER NOT NULL,
+    completed_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (telegram_id) REFERENCES users(telegram_id)
+  );
+
+  CREATE TABLE IF NOT EXISTS private_rooms (
+    id TEXT PRIMARY KEY,
+    name TEXT NOT NULL,
+    creator_id INTEGER NOT NULL,
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+  );
+`);
+
+const safeMigrations = [
+  "ALTER TABLE users ADD COLUMN reminders_enabled INTEGER DEFAULT 1",
+  "ALTER TABLE users ADD COLUMN last_reminded_date TEXT DEFAULT ''",
+  "ALTER TABLE users ADD COLUMN daily_goal_minutes INTEGER DEFAULT 60",
+  "ALTER TABLE sessions ADD COLUMN study_task TEXT DEFAULT ''",
+];
+for (const sql of safeMigrations) {
+  try {
+    db.exec(sql);
+  } catch (_) {}
+}
+
+const PUBLIC_ROOMS = [
+  { id: 'quiet-library', name: 'Sokin Kutubxona', emoji: '🤫', desc: 'Tinch va chalg‘ituvchilarsiz muhit' },
+  { id: 'ielts-sat', name: 'IELTS & SAT', emoji: '🎓', desc: 'Imtihonlarga tayyorgarlik xonasi' },
+  { id: 'coding-work', name: 'Dasturlash & Ish', emoji: '💻', desc: 'Deep work va kod yozish' },
+  { id: 'night-owls', name: 'Tungi Smena', emoji: '🌙', desc: 'Kechki samarali o‘qish' },
+];
+
+const SHOP_ITEMS = [
+  { id: 'frame_amber', type: 'frame', key: 'amber', name: 'Oltin Chiroq', price: 100, preview: '🟡' },
+  { id: 'frame_cyan', type: 'frame', key: 'cyan', name: 'Kiber Fokus', price: 200, preview: '🔵' },
+  { id: 'frame_emerald', type: 'frame', key: 'emerald', name: 'Zumrad Zehn', price: 350, preview: '🟢' },
+  { id: 'frame_royal', type: 'frame', key: 'royal', name: 'Qirollik Toji', price: 600, preview: '🟣' },
+  { id: 'badge_fire', type: 'badge', key: '🔥', name: 'Olovli Fokus', price: 80, preview: '🔥' },
+  { id: 'badge_owl', type: 'badge', key: '🦉', name: 'Donishmand Boyqush', price: 150, preview: '🦉' },
+  { id: 'badge_bolt', type: 'badge', key: '⚡', name: 'Tezkor Aql', price: 250, preview: '⚡' },
+  { id: 'badge_crown', type: 'badge', key: '👑', name: 'Kutubxona Qiroli', price: 500, preview: '👑' },
+];
+
+const UZ_WEEKDAYS = ['Ya', 'Du', 'Se', 'Ch', 'Pa', 'Ju', 'Sh'];
+
+function getUzDateOffset(daysOffset = 0) {
+  const now = new Date(Date.now() + 5 * 3600 * 1000 + daysOffset * 24 * 3600 * 1000);
+  return now;
+}
+
+function getUzTodayDateString() {
+  return getUzDateOffset(0).toISOString().slice(0, 10);
+}
+
+function getUzYesterdayDateString() {
+  return getUzDateOffset(-1).toISOString().slice(0, 10);
+}
+
+function getWeeklyStats(telegramId) {
+  const rows = db.prepare(`
+    SELECT date(completed_at, '+5 hours') AS d, COALESCE(SUM(duration_minutes), 0) AS mins
+    FROM sessions
+    WHERE telegram_id = ? AND date(completed_at, '+5 hours') >= ?
+    GROUP BY d
+  `).all(telegramId, getUzDateOffset(-6).toISOString().slice(0, 10));
+
+  const map = new Map(rows.map((r) => [r.d, r.mins]));
+  const result = [];
+  for (let i = -6; i <= 0; i++) {
+    const dt = getUzDateOffset(i);
+    const iso = dt.toISOString().slice(0, 10);
+    result.push({
+      date: iso,
+      label: UZ_WEEKDAYS[dt.getUTCDay()],
+      minutes: map.get(iso) || 0,
+    });
+  }
+  return result;
+}
+
+function upsertUser(tgUser) {
+  const existing = db.prepare('SELECT * FROM users WHERE telegram_id = ?').get(tgUser.id);
+  const firstName = tgUser.first_name || 'Talaba';
+  const username = tgUser.username || '';
+
+  if (!existing) {
+    db.prepare(`
+      INSERT INTO users (telegram_id, first_name, username)
+      VALUES (?, ?, ?)
+    `).run(tgUser.id, firstName, username);
+  } else {
+    db.prepare(`
+      UPDATE users SET first_name = ?, username = ? WHERE telegram_id = ?
+    `).run(firstName, username, tgUser.id);
+  }
+  return db.prepare('SELECT * FROM users WHERE telegram_id = ?').get(tgUser.id);
+}
+
+function formatUser(row) {
+  if (!row) return null;
+  let unlocked = ['frame_default', 'badge_none'];
+  try {
+    unlocked = JSON.parse(row.unlocked_items || '[]');
+  } catch (_) {}
+  return {
+    telegram_id: row.telegram_id,
+    first_name: row.first_name,
+    username: row.username,
+    points: row.points,
+    total_minutes: row.total_minutes,
+    sessions_completed: row.sessions_completed,
+    streak_days: row.streak_days,
+    last_study_date: row.last_study_date,
+    active_frame: row.active_frame,
+    active_badge: row.active_badge,
+    unlocked_items: unlocked,
+    reminders_enabled: Boolean(row.reminders_enabled),
+    daily_goal_minutes: row.daily_goal_minutes || 60,
+  };
+}
+
+// ==========================================
+// 2. TELEGRAM AUTH MIDDLEWARE
+// ==========================================
+function verifyTelegramInitData(initData) {
+  if (!initData) return null;
+  const params = new URLSearchParams(initData);
+  const hash = params.get('hash');
+  if (!hash) return null;
+
+  params.delete('hash');
+  const dataCheckString = Array.from(params.entries())
+    .sort(([a], [b]) => a.localeCompare(b))
+    .map(([k, v]) => `${k}=${v}`)
+    .join('\n');
+
+  const secretKey = crypto.createHmac('sha256', 'WebAppData').update(BOT_TOKEN).digest();
+  const computedHash = crypto.createHmac('sha256', secretKey).update(dataCheckString).digest('hex');
+
+  if (computedHash !== hash) return null;
+
+  const userStr = params.get('user');
+  if (!userStr) return null;
+  try {
+    return JSON.parse(userStr);
+  } catch (_) {
+    return null;
+  }
+}
+
+function authMiddleware(req, res, next) {
+  const initData = req.headers['x-telegram-init-data'] || '';
+  if (BOT_TOKEN && initData) {
+    const tgUser = verifyTelegramInitData(initData);
+    if (tgUser) {
+      req.tgUser = tgUser;
+      return next();
+    }
+  }
+  if (DEV_MODE) {
+    req.tgUser = { id: 999999, first_name: 'Test Talaba', username: 'test_talaba' };
+    return next();
+  }
+  return res.status(401).json({ error: 'Telegram autentifikatsiyasi muvaffaqiyatsiz' });
+}
+
+// ==========================================
+// 3. EXPRESS APP & REST API
+// ==========================================
+const app = express();
+app.use(express.json());
+app.use(express.static(path.join(__dirname, 'public')));
+
+app.get('/api/bootstrap', authMiddleware, (req, res) => {
+  const user = formatUser(upsertUser(req.tgUser));
+  const today = getUzTodayDateString();
+  const startRoomId = (req.query.startRoom || '').trim();
+
+  const todayStats = db.prepare(`
+    SELECT COALESCE(SUM(duration_minutes), 0) AS minutes, COUNT(*) AS sessions
+    FROM sessions
+    WHERE telegram_id = ? AND date(completed_at, '+5 hours') = ?
+  `).get(user.telegram_id, today);
+
+  let joinedPrivateRoom = null;
+  if (startRoomId.startsWith('rm_')) {
+    const pRoom = db.prepare('SELECT id, name, creator_id FROM private_rooms WHERE id = ?').get(startRoomId);
+    if (pRoom) {
+      joinedPrivateRoom = {
+        id: pRoom.id,
+        name: pRoom.name,
+        emoji: '🔒',
+        desc: 'Shaxsiy xona (+20% jamoaviy bonus)',
+        isPrivate: true,
+      };
+    }
+  }
+
+  res.json({
+    user,
+    todayStats,
+    weeklyStats: getWeeklyStats(user.telegram_id),
+    rooms: PUBLIC_ROOMS,
+    joinedPrivateRoom,
+    shopItems: SHOP_ITEMS,
+    botUsername: BOT_USERNAME,
+  });
+});
+
+app.post('/api/rooms/create', authMiddleware, (req, res) => {
+  const rawName = String(req.body.name || '').trim().slice(0, 32);
+  if (!rawName) {
+    return res.status(400).json({ error: 'Xona nomini kiriting' });
+  }
+
+  const user = upsertUser(req.tgUser);
+  const roomId = `rm_${crypto.randomBytes(3).toString('hex')}`;
+
+  db.prepare(`
+    INSERT INTO private_rooms (id, name, creator_id)
+    VALUES (?, ?, ?)
+  `).run(roomId, rawName, user.telegram_id);
+
+  res.json({
+    room: {
+      id: roomId,
+      name: rawName,
+      emoji: '🔒',
+      desc: 'Shaxsiy xona (+20% jamoaviy bonus)',
+      isPrivate: true,
+    },
+    inviteUrl: `https://t.me/${BOT_USERNAME}?startapp=${roomId}`,
+  });
+});
+
+app.get('/api/leaderboard', authMiddleware, (req, res) => {
+  const period = req.query.period === 'today' ? 'today' : 'all';
+  const today = getUzTodayDateString();
+
+  let rows;
+  if (period === 'today') {
+    rows = db.prepare(`
+      SELECT u.telegram_id, u.first_name, u.username, u.active_frame, u.active_badge,
+             COALESCE(SUM(s.duration_minutes), 0) AS minutes
+      FROM users u
+      JOIN sessions s ON u.telegram_id = s.telegram_id
+      WHERE date(s.completed_at, '+5 hours') = ?
+      GROUP BY u.telegram_id
+      ORDER BY minutes DESC
+      LIMIT 30
+    `).all(today);
+  } else {
+    rows = db.prepare(`
+      SELECT telegram_id, first_name, username, active_frame, active_badge,
+             total_minutes AS minutes, points, streak_days
+      FROM users
+      ORDER BY total_minutes DESC
+      LIMIT 30
+    `).all();
+  }
+
+  res.json({ period, leaderboard: rows });
+});
+
+app.post('/api/session/complete', authMiddleware, (req, res) => {
+  const { roomId, durationMinutes, studyTask } = req.body;
+  const allowedDurations = [15, 25, 50];
+  const mins = Number(durationMinutes);
+
+  if (!allowedDurations.includes(mins)) {
+    return res.status(400).json({ error: 'Noto‘g‘ri taymer davomiyligi' });
+  }
+
+  const cleanRoomId = String(roomId || 'quiet-library');
+  const cleanTask = String(studyTask || '').trim().slice(0, 60);
+  const user = upsertUser(req.tgUser);
+
+  const snapshot = buildRoomSnapshot();
+  const roomParticipants = snapshot.roomsData[cleanRoomId] || [];
+  const hasTeamBonus = roomParticipants.length >= 2;
+  const basePoints = mins * 2;
+  const pointsEarned = hasTeamBonus ? Math.round(basePoints * 1.2) : basePoints;
+
+  const today = getUzTodayDateString();
+  const yesterday = getUzYesterdayDateString();
+
+  let newStreak = user.streak_days || 0;
+  if (user.last_study_date === today) {
+    newStreak = Math.max(1, newStreak);
+  } else if (user.last_study_date === yesterday) {
+    newStreak += 1;
+  } else {
+    newStreak = 1;
+  }
+
+  db.exec('BEGIN');
+  try {
+    db.prepare(`
+      INSERT INTO sessions (telegram_id, room_id, study_task, duration_minutes, points_earned)
+      VALUES (?, ?, ?, ?, ?)
+    `).run(user.telegram_id, cleanRoomId, cleanTask, mins, pointsEarned);
+
+    db.prepare(`
+      UPDATE users
+      SET points = points + ?,
+          total_minutes = total_minutes + ?,
+          sessions_completed = sessions_completed + 1,
+          streak_days = ?,
+          last_study_date = ?
+      WHERE telegram_id = ?
+    `).run(pointsEarned, mins, newStreak, today, user.telegram_id);
+
+    db.exec('COMMIT');
+  } catch (err) {
+    db.exec('ROLLBACK');
+    throw err;
+  }
+
+  const updatedUser = formatUser(db.prepare('SELECT * FROM users WHERE telegram_id = ?').get(user.telegram_id));
+  const todayStats = db.prepare(`
+    SELECT COALESCE(SUM(duration_minutes), 0) AS minutes, COUNT(*) AS sessions
+    FROM sessions
+    WHERE telegram_id = ? AND date(completed_at, '+5 hours') = ?
+  `).get(user.telegram_id, today);
+
+  res.json({
+    pointsEarned,
+    hasTeamBonus,
+    user: updatedUser,
+    todayStats,
+    weeklyStats: getWeeklyStats(user.telegram_id),
+  });
+});
+
+app.post('/api/user/goal', authMiddleware, (req, res) => {
+  const allowedGoals = [30, 60, 90, 120, 180];
+  const mins = Number(req.body.minutes);
+  if (!allowedGoals.includes(mins)) {
+    return res.status(400).json({ error: 'Noto‘g‘ri maqsad qiymati' });
+  }
+  const user = upsertUser(req.tgUser);
+  db.prepare('UPDATE users SET daily_goal_minutes = ? WHERE telegram_id = ?').run(mins, user.telegram_id);
+  const updatedUser = formatUser(db.prepare('SELECT * FROM users WHERE telegram_id = ?').get(user.telegram_id));
+  res.json({ user: updatedUser });
+});
+
+app.post('/api/user/reminders', authMiddleware, (req, res) => {
+  const enabled = req.body.enabled ? 1 : 0;
+  const user = upsertUser(req.tgUser);
+  db.prepare('UPDATE users SET reminders_enabled = ? WHERE telegram_id = ?').run(enabled, user.telegram_id);
+  const updatedUser = formatUser(db.prepare('SELECT * FROM users WHERE telegram_id = ?').get(user.telegram_id));
+  res.json({ user: updatedUser });
+});
+
+app.post('/api/shop/buy', authMiddleware, (req, res) => {
+  const { itemId } = req.body;
+  const item = SHOP_ITEMS.find((i) => i.id === itemId);
+  if (!item) return res.status(404).json({ error: 'Mahsulot topilmadi' });
+
+  const row = upsertUser(req.tgUser);
+  const user = formatUser(row);
+
+  if (user.unlocked_items.includes(item.id)) {
+    return res.status(400).json({ error: 'Bu bezak allaqachon sotib olingan' });
+  }
+  if (user.points < item.price) {
+    return res.status(400).json({ error: 'Ballar yetarli emas' });
+  }
+
+  const nextUnlocked = [...user.unlocked_items, item.id];
+  const frameVal = item.type === 'frame' ? item.key : user.active_frame;
+  const badgeVal = item.type === 'badge' ? item.key : user.active_badge;
+
+  db.prepare(`
+    UPDATE users
+    SET points = points - ?,
+        unlocked_items = ?,
+        active_frame = ?,
+        active_badge = ?
+    WHERE telegram_id = ?
+  `).run(item.price, JSON.stringify(nextUnlocked), frameVal, badgeVal, user.telegram_id);
+
+  const updatedUser = formatUser(db.prepare('SELECT * FROM users WHERE telegram_id = ?').get(user.telegram_id));
+  res.json({ user: updatedUser });
+});
+
+app.post('/api/shop/equip', authMiddleware, (req, res) => {
+  const { itemId } = req.body;
+  const user = formatUser(upsertUser(req.tgUser));
+
+  if (itemId === 'frame_default') {
+    db.prepare('UPDATE users SET active_frame = ? WHERE telegram_id = ?').run('default', user.telegram_id);
+  } else if (itemId === 'badge_none') {
+    db.prepare('UPDATE users SET active_badge = ? WHERE telegram_id = ?').run('none', user.telegram_id);
+  } else {
+    const item = SHOP_ITEMS.find((i) => i.id === itemId);
+    if (!item || !user.unlocked_items.includes(item.id)) {
+      return res.status(400).json({ error: 'Bu bezak sizda ochilmagan' });
+    }
+    if (item.type === 'frame') {
+      db.prepare('UPDATE users SET active_frame = ? WHERE telegram_id = ?').run(item.key, user.telegram_id);
+    } else {
+      db.prepare('UPDATE users SET active_badge = ? WHERE telegram_id = ?').run(item.key, user.telegram_id);
+    }
+  }
+
+  const updatedUser = formatUser(db.prepare('SELECT * FROM users WHERE telegram_id = ?').get(user.telegram_id));
+  res.json({ user: updatedUser });
+});
+
+// ==========================================
+// 4. WEBSOCKET (REAL-TIME STUDY ROOMS & CHEERS)
+// ==========================================
+const server = http.createServer(app);
+const wss = new WebSocket.Server({ server });
+
+const clients = new Map();
+
+function buildRoomSnapshot() {
+  const counts = {};
+  const roomsData = {};
+
+  for (const r of PUBLIC_ROOMS) {
+    counts[r.id] = 0;
+    roomsData[r.id] = [];
+  }
+
+  const seenUsers = new Map();
+  for (const state of clients.values()) {
+    if (!state || !state.roomId) continue;
+    seenUsers.set(`${state.roomId}:${state.telegram_id}`, state);
+  }
+
+  for (const state of seenUsers.values()) {
+    if (!roomsData[state.roomId]) {
+      counts[state.roomId] = 0;
+      roomsData[state.roomId] = [];
+    }
+    counts[state.roomId] += 1;
+    roomsData[state.roomId].push({
+      telegram_id: state.telegram_id,
+      first_name: state.first_name,
+      active_frame: state.active_frame,
+      active_badge: state.active_badge,
+      study_task: state.study_task || '',
+      focusing: Boolean(state.focusing),
+      endsAt: state.endsAt || null,
+      durationMinutes: state.durationMinutes || 25,
+    });
+  }
+
+  return { counts, roomsData };
+}
+
+function broadcastState() {
+  const snapshot = buildRoomSnapshot();
+  const payload = JSON.stringify({ type: 'state_update', ...snapshot });
+  for (const ws of wss.clients) {
+    if (ws.readyState === WebSocket.OPEN) {
+      ws.send(payload);
+    }
+  }
+}
+
+wss.on('connection', (ws) => {
+  ws.send(JSON.stringify({ type: 'state_update', ...buildRoomSnapshot() }));
+
+  ws.on('message', (raw) => {
+    try {
+      const msg = JSON.parse(raw.toString());
+      if (msg.type === 'presence' && msg.user) {
+        clients.set(ws, {
+          telegram_id: msg.user.telegram_id,
+          first_name: msg.user.first_name,
+          active_frame: msg.user.active_frame || 'default',
+          active_badge: msg.user.active_badge || 'none',
+          study_task: String(msg.studyTask || '').trim().slice(0, 60),
+          roomId: msg.roomId || 'quiet-library',
+          focusing: Boolean(msg.focusing),
+          endsAt: msg.endsAt || null,
+          durationMinutes: msg.durationMinutes || 25,
+        });
+        broadcastState();
+      } else if (msg.type === 'cheer' && msg.toUserId && msg.emoji) {
+        const sender = clients.get(ws);
+        if (!sender) return;
+        const allowedEmojis = ['👏', '🔥', '💪'];
+        if (!allowedEmojis.includes(msg.emoji)) return;
+
+        const payload = JSON.stringify({
+          type: 'cheer_event',
+          roomId: sender.roomId,
+          toUserId: Number(msg.toUserId),
+          fromName: sender.first_name,
+          emoji: msg.emoji,
+        });
+        for (const clientWs of wss.clients) {
+          if (clientWs.readyState === WebSocket.OPEN) {
+            clientWs.send(payload);
+          }
+        }
+      }
+    } catch (_) {}
+  });
+
+  ws.on('close', () => {
+    clients.delete(ws);
+    broadcastState();
+  });
+});
+
+// ==========================================
+// 5. TELEGRAM BOT & SMART STREAK REMINDERS
+// ==========================================
+if (BOT_TOKEN) {
+  const bot = new TelegramBot(BOT_TOKEN, { polling: true });
+
+  bot.onText(/\/start/, (msg) => {
+    const user = upsertUser(msg.from);
+    const welcomeText =
+      `👋 Salom, <b>${user.first_name}</b>!\n\n` +
+      `📚 <b>BirgaO‘qi</b> — yolg‘iz dars qilishga qiynaladiganlar uchun virtual kutubxona.\n\n` +
+      `• Umumiy yoki shaxsiy xonalarga kiring va Pomodoro taymerini yoqing\n` +
+      `• Jonli reytingda boshqalar bilan bellashing\n` +
+      `• Har bir sessiya uchun ball yig‘ib, profilingizni bezang\n\n` +
+      `Boshlash uchun pastdagi tugmani bosing 👇`;
+
+    bot.sendMessage(msg.chat.id, welcomeText, {
+      parse_mode: 'HTML',
+      reply_markup: {
+        inline_keyboard: [
+          [{ text: '📚 Xonaga kirish (Mini App)', web_app: { url: WEBAPP_URL } }],
+          [
+            { text: '📊 Statistikam', callback_data: 'my_stats' },
+            { text: '🏆 Jonli reyting', callback_data: 'top_users' },
+          ],
+        ],
+      },
+    });
+  });
+
+  function sendUserStats(chatId, tgUser) {
+    const user = formatUser(upsertUser(tgUser));
+    const today = getUzTodayDateString();
+    const todayRow = db.prepare(`
+      SELECT COALESCE(SUM(duration_minutes), 0) AS minutes
+      FROM sessions WHERE telegram_id = ? AND date(completed_at, '+5 hours') = ?
+    `).get(user.telegram_id, today);
+
+    const text =
+      `📊 <b>Sizning natijalaringiz:</b>\n\n` +
+      `⏱ Bugungi fokus: <b>${todayRow.minutes} / ${user.daily_goal_minutes} daqiqa</b>\n` +
+      `📚 Umumiy o‘qish: <b>${user.total_minutes} daqiqa</b>\n` +
+      `✅ Tugatilgan sessiyalar: <b>${user.sessions_completed} ta</b>\n` +
+      `🔥 Streak: <b>${user.streak_days} kun</b>\n` +
+      `🪙 Virtual ballar: <b>${user.points} ball</b>`;
+
+    bot.sendMessage(chatId, text, {
+      parse_mode: 'HTML',
+      reply_markup: {
+        inline_keyboard: [[{ text: '🚀 O‘qishni davom ettirish', web_app: { url: WEBAPP_URL } }]],
+      },
+    });
+  }
+
+  function sendLeaderboard(chatId) {
+    const rows = db.prepare(`
+      SELECT first_name, total_minutes, active_badge
+      FROM users
+      ORDER BY total_minutes DESC
+      LIMIT 10
+    `).all();
+
+    if (!rows.length) {
+      return bot.sendMessage(chatId, 'Hozircha reyting bo‘sh. Birinchi bo‘lib dars boshlang!');
+    }
+
+    const lines = rows.map((r, i) => {
+      const medal = i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : `${i + 1}.`;
+      const badge = r.active_badge && r.active_badge !== 'none' ? ` ${r.active_badge}` : '';
+      return `${medal} <b>${r.first_name}</b>${badge} — ${r.total_minutes} daqiqa`;
+    });
+
+    bot.sendMessage(chatId, `🏆 <b>Top 10 Fokusdoshlar:</b>\n\n${lines.join('\n')}`, {
+      parse_mode: 'HTML',
+      reply_markup: {
+        inline_keyboard: [[{ text: '📚 Xonaga qo‘shilish', web_app: { url: WEBAPP_URL } }]],
+      },
+    });
+  }
+
+  bot.onText(/\/stats/, (msg) => sendUserStats(msg.chat.id, msg.from));
+  bot.onText(/\/profile/, (msg) => sendUserStats(msg.chat.id, msg.from));
+  bot.onText(/\/top/, (msg) => sendLeaderboard(msg.chat.id));
+
+  bot.on('callback_query', (query) => {
+    bot.answerCallbackQuery(query.id).catch(() => {});
+    if (query.data === 'my_stats') {
+      sendUserStats(query.message.chat.id, query.from);
+    } else if (query.data === 'top_users') {
+      sendLeaderboard(query.message.chat.id);
+    }
+  });
+
+  bot.on('polling_error', (err) => {
+    console.error('Bot polling xatosi:', err.message);
+  });
+
+  setInterval(async () => {
+    const uzNow = new Date(Date.now() + 5 * 3600 * 1000);
+    const uzHour = uzNow.getUTCHours();
+    if (uzHour < 20 || uzHour >= 22) return;
+
+    const today = getUzTodayDateString();
+    const atRiskUsers = db.prepare(`
+      SELECT telegram_id, first_name, streak_days
+      FROM users
+      WHERE reminders_enabled = 1
+        AND streak_days > 0
+        AND last_study_date != ?
+        AND last_reminded_date != ?
+      LIMIT 50
+    `).all(today, today);
+
+    for (const u of atRiskUsers) {
+      try {
+        await bot.sendMessage(
+          u.telegram_id,
+          `🔥 <b>${u.first_name}</b>, ${u.streak_days} kunlik streakingiz kuyib ketmasin!\n\nBugun hali birorta ham fokus sessiyasi qilmadingiz. Hech bo‘lmasa 15 daqiqa birga o‘qib qo‘ying 👇`,
+          {
+            parse_mode: 'HTML',
+            reply_markup: {
+              inline_keyboard: [[{ text: '⏱ 15 daqiqa boshlash', web_app: { url: WEBAPP_URL } }]],
+            },
+          }
+        );
+        db.prepare('UPDATE users SET last_reminded_date = ? WHERE telegram_id = ?').run(today, u.telegram_id);
+      } catch (_) {}
+    }
+  }, 15 * 60 * 1000);
+}
+
+server.listen(PORT, () => {
+  console.log(`✅ BirgaO‘qi serveri http://localhost:${PORT} da ishga tushdi`);
+});

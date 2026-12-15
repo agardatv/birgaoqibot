@@ -1,0 +1,1816 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>BirgaO‘qi — Virtual Kutubxona</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root {
+      --bg: #070b18;
+      --surface: rgba(19, 27, 52, 0.78);
+      --surface-solid: #131b34;
+      --surface-2: rgba(30, 41, 78, 0.72);
+      --text: #f4f7ff;
+      --muted: #8f9dc4;
+      --accent: #fbbf24;
+      --cyan: #38bdf8;
+      --indigo: #818cf8;
+      --success: #34d399;
+      --danger: #fb7185;
+      --border: rgba(255, 255, 255, 0.09);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding-bottom: 92px;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    body::before,
+    body::after {
+      content: '';
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(80px);
+      z-index: -1;
+      pointer-events: none;
+    }
+    body::before {
+      width: 280px;
+      height: 280px;
+      top: -90px;
+      left: -80px;
+      background: rgba(56, 189, 248, 0.18);
+    }
+    body::after {
+      width: 300px;
+      height: 300px;
+      bottom: 40px;
+      right: -100px;
+      background: rgba(251, 191, 36, 0.13);
+    }
+
+    .container {
+      max-width: 480px;
+      margin: 0 auto;
+      padding: 14px 16px;
+    }
+
+    /* Header */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .brand { display: flex; align-items: center; gap: 11px; }
+
+    .brand-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 13px;
+      background: linear-gradient(135deg, #38bdf8 0%, #6366f1 55%, #fbbf24 100%);
+      display: grid;
+      place-items: center;
+      font-size: 19px;
+      box-shadow: 0 6px 18px rgba(56, 189, 248, 0.25);
+    }
+
+    .brand h1 { font-size: 18px; font-weight: 800; letter-spacing: -0.3px; }
+    .brand p { font-size: 12px; color: var(--muted); margin-top: 1px; }
+
+    .points-pill {
+      background: linear-gradient(135deg, rgba(251, 191, 36, 0.16), rgba(251, 191, 36, 0.06));
+      border: 1px solid rgba(251, 191, 36, 0.35);
+      padding: 7px 13px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--accent);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* Daily Goal Bar */
+    .goal-card {
+      background: var(--surface);
+      backdrop-filter: blur(14px);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 11px 14px;
+      margin-bottom: 12px;
+      cursor: pointer;
+    }
+
+    .goal-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      font-weight: 600;
+      margin-bottom: 7px;
+    }
+
+    .goal-track {
+      height: 7px;
+      background: rgba(255, 255, 255, 0.07);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .goal-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--cyan), var(--success));
+      transition: width 0.4s ease;
+    }
+
+    .tab-panel { display: none; animation: fadeIn 0.22s ease; }
+    .tab-panel.active { display: block; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes pulseDot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.8); }
+    }
+
+    /* Room Pills */
+    .rooms-bar {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding: 2px 0 8px;
+      margin-bottom: 10px;
+      scrollbar-width: none;
+    }
+    .rooms-bar::-webkit-scrollbar { display: none; }
+
+    .room-pill {
+      flex: 0 0 auto;
+      background: var(--surface);
+      backdrop-filter: blur(14px);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 9px 13px;
+      color: var(--text);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .room-pill.active {
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.18), rgba(99, 102, 241, 0.14));
+      border-color: var(--cyan);
+      box-shadow: 0 6px 18px rgba(56, 189, 248, 0.16);
+    }
+
+    .room-pill.create-btn {
+      border: 1px dashed rgba(251, 191, 36, 0.5);
+      background: rgba(251, 191, 36, 0.06);
+      color: var(--accent);
+    }
+
+    .room-pill .count {
+      font-size: 11px;
+      background: rgba(56, 189, 248, 0.16);
+      color: var(--cyan);
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-weight: 700;
+    }
+
+    /* Main Timer Card */
+    .timer-card {
+      background: var(--surface);
+      backdrop-filter: blur(18px);
+      border: 1px solid var(--border);
+      border-radius: 26px;
+      padding: 16px 16px 18px;
+      text-align: center;
+      margin-bottom: 14px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
+    }
+
+    .room-header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .room-subtitle { font-size: 12px; color: var(--muted); text-align: left; font-weight: 500; }
+
+    .invite-mini-btn {
+      flex: 0 0 auto;
+      background: rgba(56, 189, 248, 0.15);
+      color: var(--cyan);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: 9px;
+      padding: 5px 10px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .task-input {
+      width: 100%;
+      background: rgba(11, 16, 33, 0.65);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 10px 13px;
+      color: var(--text);
+      font-size: 13px;
+      margin-bottom: 14px;
+      outline: none;
+    }
+    .task-input::placeholder { color: var(--muted); }
+    .task-input:focus { border-color: var(--cyan); }
+
+    .ring-wrap {
+      position: relative;
+      width: 196px;
+      height: 196px;
+      margin: 0 auto 12px;
+      display: grid;
+      place-items: center;
+    }
+
+    .ring-wrap svg {
+      transform: rotate(-90deg);
+      width: 196px;
+      height: 196px;
+      filter: drop-shadow(0 0 12px rgba(56, 189, 248, 0.2));
+    }
+
+    .ring-bg { fill: none; stroke: rgba(255, 255, 255, 0.06); stroke-width: 11; }
+
+    .ring-progress {
+      fill: none;
+      stroke: url(#timerGrad);
+      stroke-width: 11;
+      stroke-linecap: round;
+      stroke-dasharray: 540.35;
+      stroke-dashoffset: 0;
+      transition: stroke-dashoffset 0.5s linear;
+    }
+
+    .ring-progress.break-mode { stroke: var(--success); }
+
+    .timer-center {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .timer-digits {
+      font-size: 40px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      background: linear-gradient(180deg, #ffffff 30%, #cbd5e1 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .timer-status { font-size: 11px; color: var(--muted); margin-top: 3px; font-weight: 500; }
+
+    .bonus-chip {
+      display: none;
+      margin: 0 auto 10px;
+      padding: 4px 11px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      background: rgba(52, 211, 153, 0.14);
+      color: var(--success);
+      border: 1px solid rgba(52, 211, 153, 0.3);
+      width: fit-content;
+    }
+
+    .presets {
+      display: inline-flex;
+      background: rgba(11, 16, 33, 0.65);
+      border: 1px solid var(--border);
+      padding: 4px;
+      border-radius: 13px;
+      gap: 4px;
+      margin-bottom: 10px;
+    }
+
+    .preset-btn {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      padding: 7px 14px;
+      border-radius: 9px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .preset-btn.active {
+      color: var(--text);
+      background: linear-gradient(135deg, rgba(251, 191, 36, 0.22), rgba(251, 191, 36, 0.08));
+      box-shadow: inset 0 0 0 1px rgba(251, 191, 36, 0.45);
+    }
+
+    .preset-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    .ambient-row {
+      display: flex;
+      justify-content: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    .ambient-btn {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .ambient-btn.active {
+      color: var(--cyan);
+      border-color: rgba(56, 189, 248, 0.5);
+      background: rgba(56, 189, 248, 0.12);
+    }
+
+    .main-btn {
+      width: 100%;
+      padding: 13px;
+      border-radius: 15px;
+      border: none;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-start {
+      background: linear-gradient(135deg, #38bdf8 0%, #3b82f6 50%, #6366f1 100%);
+      color: #fff;
+      box-shadow: 0 8px 22px rgba(59, 130, 246, 0.35);
+    }
+
+    .btn-break {
+      margin-top: 8px;
+      background: rgba(52, 211, 153, 0.15);
+      color: var(--success);
+      border: 1px solid rgba(52, 211, 153, 0.35);
+    }
+
+    .btn-stop {
+      background: rgba(251, 113, 133, 0.14);
+      color: var(--danger);
+      border: 1px solid rgba(251, 113, 133, 0.38);
+    }
+
+    .shield-note { font-size: 11px; color: var(--muted); margin-top: 9px; opacity: 0.85; }
+
+    /* Mini To-Do Card */
+    .todo-card {
+      background: var(--surface);
+      backdrop-filter: blur(14px);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 13px 14px;
+      margin-bottom: 14px;
+    }
+
+    .todo-add-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .todo-input {
+      flex: 1;
+      background: rgba(11, 16, 33, 0.65);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 11px;
+      color: var(--text);
+      font-size: 12px;
+      outline: none;
+    }
+
+    .todo-add-btn {
+      background: rgba(56, 189, 248, 0.18);
+      color: var(--cyan);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: 10px;
+      padding: 0 13px;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .todo-list { display: flex; flex-direction: column; gap: 6px; }
+
+    .todo-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+      padding: 6px 8px;
+      border-radius: 9px;
+      background: rgba(255, 255, 255, 0.03);
+    }
+
+    .todo-item.done span { text-decoration: line-through; color: var(--muted); }
+
+    .todo-left { display: flex; align-items: center; gap: 8px; cursor: pointer; flex: 1; }
+    .todo-del { background: none; border: none; color: var(--muted); font-size: 14px; cursor: pointer; }
+
+    /* Section & Cards */
+    .section-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 9px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0 2px;
+    }
+
+    .card-list { display: flex; flex-direction: column; gap: 9px; }
+
+    .user-row {
+      background: var(--surface);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 11px 13px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .user-left { display: flex; align-items: center; gap: 11px; min-width: 0; }
+
+    .avatar {
+      flex: 0 0 auto;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #1e293b, #334155);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 15px;
+      border: 2px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .frame-amber { border-color: #fbbf24; box-shadow: 0 0 12px rgba(251, 191, 36, 0.45); }
+    .frame-cyan { border-color: #38bdf8; box-shadow: 0 0 12px rgba(56, 189, 248, 0.45); }
+    .frame-emerald { border-color: #34d399; box-shadow: 0 0 12px rgba(52, 211, 153, 0.45); }
+    .frame-royal { border-color: #a855f7; box-shadow: 0 0 12px rgba(168, 85, 247, 0.5); }
+
+    .user-name { font-size: 14px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .user-meta { font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 1px; }
+
+    .member-right { display: flex; align-items: center; gap: 6px; flex: 0 0 auto; }
+
+    .cheer-btn {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 4px 6px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    .live-badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 5px 9px;
+      border-radius: 999px;
+      background: rgba(52, 211, 153, 0.14);
+      color: var(--success);
+      border: 1px solid rgba(52, 211, 153, 0.25);
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .live-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--success); animation: pulseDot 1.5s infinite; }
+
+    .idle-badge {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 5px 9px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--muted);
+    }
+
+    /* Floating Cheer Toast */
+    .cheer-toast {
+      position: fixed;
+      top: 18px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-20px);
+      background: rgba(19, 27, 52, 0.95);
+      border: 1px solid rgba(251, 191, 36, 0.5);
+      color: var(--text);
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.28s ease;
+      z-index: 80;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.45);
+    }
+    .cheer-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    /* Leaderboard */
+    .segment {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 5px;
+      border-radius: 14px;
+      margin-bottom: 14px;
+    }
+
+    .seg-btn {
+      padding: 9px;
+      border: none;
+      border-radius: 10px;
+      background: transparent;
+      color: var(--muted);
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    .seg-btn.active {
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.2), rgba(99, 102, 241, 0.15));
+      color: var(--text);
+    }
+
+    .top-1 { border-color: rgba(251, 191, 36, 0.45); background: linear-gradient(135deg, rgba(251, 191, 36, 0.12), var(--surface)); }
+    .top-2 { border-color: rgba(148, 163, 184, 0.4); background: linear-gradient(135deg, rgba(148, 163, 184, 0.1), var(--surface)); }
+    .top-3 { border-color: rgba(217, 119, 6, 0.4); background: linear-gradient(135deg, rgba(217, 119, 6, 0.1), var(--surface)); }
+
+    /* Profile Hero, Weekly Chart & Shop */
+    .profile-hero {
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.14), rgba(99, 102, 241, 0.12), rgba(251, 191, 36, 0.08));
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 16px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 12px;
+    }
+
+    .profile-hero .avatar { width: 56px; height: 56px; font-size: 22px; }
+
+    .level-badge {
+      display: inline-block;
+      margin-top: 4px;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.16);
+      color: var(--cyan);
+    }
+
+    .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+
+    .stat-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 13px;
+    }
+
+    .stat-val { font-size: 20px; font-weight: 800; margin-bottom: 2px; }
+    .stat-lbl { font-size: 12px; color: var(--muted); }
+
+    .weekly-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+
+    .weekly-bars {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 8px;
+      align-items: end;
+      height: 110px;
+      margin-top: 10px;
+    }
+
+    .w-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      height: 100%;
+      gap: 4px;
+    }
+
+    .w-val { font-size: 10px; color: var(--muted); font-weight: 600; }
+
+    .w-bar {
+      width: 100%;
+      max-width: 24px;
+      min-height: 6px;
+      border-radius: 7px;
+      background: linear-gradient(180deg, var(--cyan), rgba(56, 189, 248, 0.25));
+      transition: height 0.4s ease;
+    }
+
+    .w-bar.today { background: linear-gradient(180deg, var(--accent), rgba(251, 191, 36, 0.35)); }
+    .w-lbl { font-size: 11px; color: var(--muted); font-weight: 700; }
+
+    .action-row { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin-bottom: 12px; }
+
+    .share-btn, .story-btn {
+      padding: 12px 10px;
+      border-radius: 14px;
+      font-weight: 700;
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    .share-btn {
+      border: 1px solid rgba(251, 191, 36, 0.4);
+      background: rgba(251, 191, 36, 0.12);
+      color: var(--accent);
+    }
+
+    .story-btn {
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      background: rgba(56, 189, 248, 0.12);
+      color: var(--cyan);
+    }
+
+    .toggle-row {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 15px;
+      padding: 13px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .shop-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+    .shop-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 13px;
+      text-align: center;
+    }
+
+    .shop-preview { font-size: 28px; margin-bottom: 6px; }
+    .shop-name { font-size: 13px; font-weight: 700; margin-bottom: 9px; }
+
+    .shop-btn {
+      width: 100%;
+      padding: 8px;
+      border-radius: 10px;
+      border: none;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      background: var(--surface-2);
+      color: var(--text);
+    }
+
+    .shop-btn.equipped {
+      background: rgba(52, 211, 153, 0.18);
+      color: var(--success);
+      border: 1px solid rgba(52, 211, 153, 0.3);
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 8, 18, 0.82);
+      backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 50;
+    }
+    .modal-backdrop.open { display: flex; }
+
+    .modal-box {
+      background: var(--surface-solid);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 20px;
+      width: 100%;
+      max-width: 360px;
+      text-align: center;
+    }
+
+    .modal-box h3 { font-size: 16px; font-weight: 800; margin-bottom: 12px; }
+    .modal-box img { width: 100%; border-radius: 14px; margin-bottom: 12px; border: 1px solid var(--border); }
+
+    .goal-options { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-bottom: 14px; }
+    .goal-opt-btn {
+      padding: 9px 14px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    /* Bottom Nav */
+    .bottom-nav {
+      position: fixed;
+      bottom: 12px;
+      left: 16px;
+      right: 16px;
+      max-width: 448px;
+      margin: 0 auto;
+      background: rgba(15, 23, 46, 0.88);
+      backdrop-filter: blur(16px);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      display: flex;
+      justify-content: space-around;
+      padding: 9px 8px;
+      z-index: 20;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+    }
+
+    .nav-btn {
+      background: none;
+      border: none;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 700;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      padding: 4px 16px;
+      border-radius: 12px;
+      cursor: pointer;
+    }
+
+    .nav-btn span { font-size: 19px; }
+    .nav-btn.active { color: var(--cyan); background: rgba(56, 189, 248, 0.12); }
+  </style>
+</head>
+<body>
+  <div class="cheer-toast" id="cheerToast"></div>
+
+  <div class="container">
+    <div class="topbar">
+      <div class="brand">
+        <div class="brand-icon">📚</div>
+        <div>
+          <h1>BirgaO‘qi</h1>
+          <p id="greeting">Virtual kutubxona</p>
+        </div>
+      </div>
+      <div class="points-pill">🪙 <span id="userPoints">0</span></div>
+    </div>
+
+    <!-- TAB 1: ROOMS & TIMER -->
+    <section id="tab-rooms" class="tab-panel active">
+      <div class="goal-card" id="openGoalModal">
+        <div class="goal-top">
+          <span>🎯 Bugungi maqsad: <strong id="goalLabel">0 / 60 daq</strong></span>
+          <span id="goalPercent" style="color:var(--cyan);">0%</span>
+        </div>
+        <div class="goal-track"><div class="goal-fill" id="goalFill"></div></div>
+      </div>
+
+      <div class="rooms-bar" id="roomsList"></div>
+
+      <div class="timer-card">
+        <div class="room-header-row">
+          <div class="room-subtitle" id="activeRoomDesc">Xona tanlanmoqda...</div>
+          <button class="invite-mini-btn" id="inviteRoomBtn" style="display:none;">🔗 Taklif qilish</button>
+        </div>
+
+        <input
+          type="text"
+          id="studyTaskInput"
+          class="task-input"
+          maxlength="60"
+          placeholder="✍️ Hozir nima o‘qiysiz? (masalan: IELTS Reading)"
+        />
+
+        <div class="ring-wrap">
+          <svg viewBox="0 0 196 196">
+            <defs>
+              <linearGradient id="timerGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#38bdf8" />
+                <stop offset="50%" stop-color="#818cf8" />
+                <stop offset="100%" stop-color="#fbbf24" />
+              </linearGradient>
+            </defs>
+            <circle class="ring-bg" cx="98" cy="98" r="86"></circle>
+            <circle class="ring-progress" id="ringProgress" cx="98" cy="98" r="86"></circle>
+          </svg>
+          <div class="timer-center">
+            <div class="timer-digits" id="timerDisplay">25:00</div>
+            <div class="timer-status" id="timerStatus">Boshlashga tayyor</div>
+          </div>
+        </div>
+
+        <div class="bonus-chip" id="teamBonusChip">⚡ Jamoaviy +20% ball bonusi faol</div>
+
+        <div class="presets">
+          <button class="preset-btn" data-mins="15">15 daq</button>
+          <button class="preset-btn active" data-mins="25">25 daq</button>
+          <button class="preset-btn" data-mins="50">50 daq</button>
+        </div>
+
+        <div class="ambient-row">
+          <button class="ambient-btn active" data-sound="off">🔇 O‘chiq</button>
+          <button class="ambient-btn" data-sound="rain">🌧 Yomg‘ir</button>
+          <button class="ambient-btn" data-sound="fire">🔥 Kamin</button>
+          <button class="ambient-btn" data-sound="ocean">🌊 Okean</button>
+        </div>
+
+        <button class="main-btn btn-start" id="toggleTimerBtn">Fokusni boshlash</button>
+        <button class="main-btn btn-break" id="startBreakBtn" style="display:none;">☕ 5 daqiqa tanaffus</button>
+        <div class="shield-note">🛡 Fokus nazorati: ilovadan 15+ soniya chiqsangiz sessiya bekor bo‘ladi</div>
+      </div>
+
+      <!-- Mini To-Do -->
+      <div class="todo-card">
+        <div class="section-title" style="margin-bottom:8px;">
+          <span>📝 Sessiya vazifalari</span>
+        </div>
+        <div class="todo-add-row">
+          <input type="text" id="todoInput" class="todo-input" maxlength="50" placeholder="Yangi vazifa qo‘shish..." />
+          <button class="todo-add-btn" id="addTodoBtn">+</button>
+        </div>
+        <div class="todo-list" id="todoList"></div>
+      </div>
+
+      <div class="section-title">
+        <span>Xonadagi hamrohlar</span>
+        <span id="roomCountLabel">0 kishi</span>
+      </div>
+      <div class="card-list" id="roomMembersList"></div>
+    </section>
+
+    <!-- TAB 2: LEADERBOARD -->
+    <section id="tab-leaderboard" class="tab-panel">
+      <div class="segment">
+        <button class="seg-btn active" data-period="today">Bugun</button>
+        <button class="seg-btn" data-period="all">Umumiy</button>
+      </div>
+      <div class="card-list" id="leaderboardList"></div>
+    </section>
+
+    <!-- TAB 3: PROFILE & SHOP -->
+    <section id="tab-profile" class="tab-panel">
+      <div class="profile-hero">
+        <div class="avatar" id="heroAvatar">T</div>
+        <div>
+          <div class="user-name" id="heroName" style="font-size:17px;">Talaba</div>
+          <div class="level-badge" id="heroLevel">🌱 Boshlang‘ich</div>
+        </div>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-box">
+          <div class="stat-val" id="statTodayMins">0 daq</div>
+          <div class="stat-lbl">Bugungi fokus</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-val" id="statTotalMins">0 daq</div>
+          <div class="stat-lbl">Umumiy o‘qish</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-val" id="statSessions">0 ta</div>
+          <div class="stat-lbl">Sessiyalar</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-val" id="statStreak">0 kun</div>
+          <div class="stat-lbl">🔥 Streak</div>
+        </div>
+      </div>
+
+      <div class="weekly-card">
+        <div class="section-title" style="margin-bottom:0;">
+          <span>📊 Oxirgi 7 kunlik faollik</span>
+        </div>
+        <div class="weekly-bars" id="weeklyBars"></div>
+      </div>
+
+      <div class="action-row">
+        <button class="share-btn" id="shareStatsBtn">📤 Matn ulashish</button>
+        <button class="story-btn" id="storyCardBtn">🖼 Story kartasi</button>
+      </div>
+
+      <div class="toggle-row">
+        <span>🔔 Kechki streak eslatmalari (20:00)</span>
+        <input type="checkbox" id="reminderToggle" checked style="width:18px;height:18px;accent-color:#38bdf8;" />
+      </div>
+
+      <div class="section-title">
+        <span>Profil bezaklari do‘koni</span>
+      </div>
+      <div class="shop-grid" id="shopGrid"></div>
+    </section>
+  </div>
+
+  <!-- Create Private Room Modal -->
+  <div class="modal-backdrop" id="createRoomModal">
+    <div class="modal-box">
+      <h3>🔒 Shaxsiy xona ochish</h3>
+      <input type="text" id="newRoomNameInput" class="task-input" maxlength="32" placeholder="Xona nomi (masalan: 11-A Matematika)" />
+      <div class="action-row" style="margin-bottom:0;">
+        <button class="shop-btn" id="cancelRoomModal" style="padding:11px;">Bekor qilish</button>
+        <button class="main-btn btn-start" id="confirmCreateRoom" style="padding:11px;font-size:13px;">Yaratish</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Daily Goal Modal -->
+  <div class="modal-backdrop" id="goalModal">
+    <div class="modal-box">
+      <h3>🎯 Kunlik maqsadni tanlang</h3>
+      <div class="goal-options">
+        <button class="goal-opt-btn" data-goal="30">30 daq</button>
+        <button class="goal-opt-btn" data-goal="60">60 daq</button>
+        <button class="goal-opt-btn" data-goal="90">90 daq</button>
+        <button class="goal-opt-btn" data-goal="120">120 daq</button>
+        <button class="goal-opt-btn" data-goal="180">180 daq</button>
+      </div>
+      <button class="shop-btn" id="closeGoalModal" style="padding:10px;">Yopish</button>
+    </div>
+  </div>
+
+  <!-- Story Card Preview Modal -->
+  <div class="modal-backdrop" id="storyModal">
+    <div class="modal-box">
+      <h3>🖼 Story uchun natija kartangiz</h3>
+      <img id="storyPreviewImg" alt="Natija kartasi" />
+      <div class="action-row" style="margin-bottom:0;">
+        <button class="shop-btn" id="closeStoryModal" style="padding:11px;">Yopish</button>
+        <a id="downloadStoryLink" class="main-btn btn-start" download="birgaoqi-natija.png" style="padding:11px;font-size:13px;text-decoration:none;display:block;">Yuklab olish</a>
+      </div>
+    </div>
+  </div>
+
+  <nav class="bottom-nav">
+    <button class="nav-btn active" data-tab="tab-rooms"><span>⏱</span>Xona</button>
+    <button class="nav-btn" data-tab="tab-leaderboard"><span>🏆</span>Reyting</button>
+    <button class="nav-btn" data-tab="tab-profile"><span>🎨</span>Profil</button>
+  </nav>
+
+  <script>
+    const tg = window.Telegram?.WebApp;
+    if (tg) {
+      tg.ready();
+      tg.expand();
+      if (tg.setHeaderColor) tg.setHeaderColor('#070b18');
+      if (tg.setBackgroundColor) tg.setBackgroundColor('#070b18');
+    }
+
+    function haptic(type = 'light') {
+      try { tg?.HapticFeedback?.impactOccurred(type); } catch (_) {}
+    }
+
+    const initData = tg?.initData || '';
+    const startParam = tg?.initDataUnsafe?.start_param || new URLSearchParams(location.search).get('room') || '';
+    const CIRCUMFERENCE = 2 * Math.PI * 86;
+
+    let state = {
+      user: null,
+      todayStats: { minutes: 0, sessions: 0 },
+      weeklyStats: [],
+      rooms: [],
+      shopItems: [],
+      botUsername: 'birgaoqibot',
+      activeRoomId: 'quiet-library',
+      roomCounts: {},
+      roomsData: {},
+      selectedMinutes: 25,
+      focusing: false,
+      isBreakMode: false,
+      endsAt: null,
+      timerInterval: null,
+      leaderboardPeriod: 'today',
+      studyTask: '',
+      leftAppAt: null,
+      ambientSound: 'off',
+      todos: JSON.parse(localStorage.getItem('birgaoqi_todos') || '[]'),
+    };
+
+    let ws = null;
+    let ambientCtx = null;
+    let ambientSource = null;
+
+    async function api(url, method = 'GET', body = null) {
+      const res = await fetch(url, {
+        method,
+        headers: {
+          'Content-Type': 'application/json',
+          'x-telegram-init-data': initData,
+        },
+        body: body ? JSON.stringify(body) : null,
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Xatolik yuz berdi');
+      return data;
+    }
+
+    function showCheerToast(text) {
+      const toast = document.getElementById('cheerToast');
+      toast.textContent = text;
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 2800);
+    }
+
+    function connectWS() {
+      const proto = location.protocol === 'https:' ? 'wss:' : 'ws:';
+      ws = new WebSocket(`${proto}//${location.host}`);
+
+      ws.onopen = () => sendPresence();
+      ws.onmessage = (event) => {
+        try {
+          const msg = JSON.parse(event.data);
+          if (msg.type === 'state_update') {
+            state.roomCounts = msg.counts || {};
+            state.roomsData = msg.roomsData || {};
+            renderRooms();
+            renderRoomMembers();
+          } else if (msg.type === 'cheer_event' && state.user) {
+            if (Number(msg.toUserId) === Number(state.user.telegram_id)) {
+              haptic('medium');
+              showCheerToast(`${msg.emoji} ${msg.fromName} sizga dalda yubordi!`);
+            }
+          }
+        } catch (_) {}
+      };
+      ws.onclose = () => setTimeout(connectWS, 3000);
+    }
+
+    function sendPresence() {
+      if (!ws || ws.readyState !== WebSocket.OPEN || !state.user) return;
+      ws.send(JSON.stringify({
+        type: 'presence',
+        user: state.user,
+        roomId: state.activeRoomId,
+        studyTask: state.studyTask,
+        focusing: state.focusing && !state.isBreakMode,
+        endsAt: state.endsAt,
+        durationMinutes: state.selectedMinutes,
+      }));
+    }
+
+    function sendCheer(toUserId, emoji) {
+      if (!ws || ws.readyState !== WebSocket.OPEN) return;
+      haptic('light');
+      ws.send(JSON.stringify({ type: 'cheer', toUserId, emoji }));
+      showCheerToast(`${emoji} Dalda yuborildi!`);
+    }
+
+    function setAmbientSound(type) {
+      haptic('light');
+      state.ambientSound = type;
+      document.querySelectorAll('.ambient-btn').forEach((b) => {
+        b.classList.toggle('active', b.dataset.sound === type);
+      });
+
+      if (ambientSource) {
+        try { ambientSource.stop(); } catch (_) {}
+        ambientSource = null;
+      }
+      if (ambientCtx) {
+        try { ambientCtx.close(); } catch (_) {}
+        ambientCtx = null;
+      }
+      if (type === 'off') return;
+
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        ambientCtx = new AudioCtx();
+        const bufferSize = ambientCtx.sampleRate * 3;
+        const buffer = ambientCtx.createBuffer(1, bufferSize, ambientCtx.sampleRate);
+        const data = buffer.getChannelData(0);
+
+        let lastOut = 0;
+        for (let i = 0; i < bufferSize; i++) {
+          const white = Math.random() * 2 - 1;
+          lastOut = (lastOut + 0.04 * white) / 1.04;
+          data[i] = lastOut * 2.5;
+        }
+
+        const noise = ambientCtx.createBufferSource();
+        noise.buffer = buffer;
+        noise.loop = true;
+
+        const filter = ambientCtx.createBiquadFilter();
+        const gain = ambientCtx.createGain();
+
+        if (type === 'rain') {
+          filter.type = 'bandpass';
+          filter.frequency.value = 950;
+          gain.gain.value = 0.22;
+        } else if (type === 'fire') {
+          filter.type = 'lowpass';
+          filter.frequency.value = 280;
+          gain.gain.value = 0.45;
+        } else if (type === 'ocean') {
+          filter.type = 'lowpass';
+          filter.frequency.value = 480;
+          gain.gain.value = 0.25;
+          const lfo = ambientCtx.createOscillator();
+          const lfoGain = ambientCtx.createGain();
+          lfo.frequency.value = 0.14;
+          lfoGain.gain.value = 0.15;
+          lfo.connect(lfoGain);
+          lfoGain.connect(gain.gain);
+          lfo.start();
+        }
+
+        noise.connect(filter);
+        filter.connect(gain);
+        gain.connect(ambientCtx.destination);
+        noise.start();
+        ambientSource = noise;
+      } catch (_) {}
+    }
+
+    function getUserLevel(mins) {
+      if (mins >= 1500) return '👑 Kutubxona Afsonasi';
+      if (mins >= 600) return '⚡ Fokus Ustasi';
+      if (mins >= 150) return '📚 Tirishqoq Talaba';
+      return '🌱 Boshlang‘ich';
+    }
+
+    function renderUserHeader() {
+      if (!state.user) return;
+      const badge = state.user.active_badge !== 'none' ? ` ${state.user.active_badge}` : '';
+      document.getElementById('greeting').textContent = `${state.user.first_name}${badge}`;
+      document.getElementById('userPoints').textContent = state.user.points;
+
+      const goal = state.user.daily_goal_minutes || 60;
+      const pct = Math.min(100, Math.round((state.todayStats.minutes / goal) * 100));
+      document.getElementById('goalLabel').textContent = `${state.todayStats.minutes} / ${goal} daq`;
+      document.getElementById('goalPercent').textContent = `${pct}%`;
+      document.getElementById('goalFill').style.width = `${pct}%`;
+
+      const heroAvatar = document.getElementById('heroAvatar');
+      heroAvatar.textContent = (state.user.first_name || 'T')[0].toUpperCase();
+      heroAvatar.className = `avatar ${state.user.active_frame !== 'default' ? `frame-${state.user.active_frame}` : ''}`;
+      document.getElementById('heroName').textContent = `${state.user.first_name}${badge}`;
+      document.getElementById('heroLevel').textContent = getUserLevel(state.user.total_minutes);
+
+      document.getElementById('statTodayMins').textContent = `${state.todayStats.minutes} daq`;
+      document.getElementById('statTotalMins').textContent = `${state.user.total_minutes} daq`;
+      document.getElementById('statSessions').textContent = `${state.user.sessions_completed} ta`;
+      document.getElementById('statStreak').textContent = `${state.user.streak_days} kun`;
+      document.getElementById('reminderToggle').checked = Boolean(state.user.reminders_enabled);
+      renderWeeklyChart();
+    }
+
+    function renderWeeklyChart() {
+      const container = document.getElementById('weeklyBars');
+      if (!state.weeklyStats.length) return;
+      const maxMins = Math.max(30, ...state.weeklyStats.map((d) => d.minutes));
+      container.innerHTML = '';
+      state.weeklyStats.forEach((d, idx) => {
+        const heightPct = Math.max(6, Math.round((d.minutes / maxMins) * 75));
+        const col = document.createElement('div');
+        col.className = 'w-col';
+        col.innerHTML = `
+          <div class="w-val">${d.minutes || ''}</div>
+          <div class="w-bar ${idx === state.weeklyStats.length - 1 ? 'today' : ''}" style="height:${heightPct}px"></div>
+          <div class="w-lbl">${d.label}</div>
+        `;
+        container.appendChild(col);
+      });
+    }
+
+    function renderTodos() {
+      localStorage.setItem('birgaoqi_todos', JSON.stringify(state.todos));
+      const list = document.getElementById('todoList');
+      list.innerHTML = '';
+      state.todos.forEach((t, idx) => {
+        const item = document.createElement('div');
+        item.className = `todo-item ${t.done ? 'done' : ''}`;
+        item.innerHTML = `
+          <div class="todo-left">
+            <input type="checkbox" ${t.done ? 'checked' : ''} style="accent-color:#34d399;" />
+            <span>${t.text}</span>
+          </div>
+          <button class="todo-del">×</button>
+        `;
+        item.querySelector('.todo-left').onclick = () => {
+          haptic('light');
+          state.todos[idx].done = !state.todos[idx].done;
+          renderTodos();
+        };
+        item.querySelector('.todo-del').onclick = () => {
+          state.todos.splice(idx, 1);
+          renderTodos();
+        };
+        list.appendChild(item);
+      });
+    }
+
+    function renderRooms() {
+      const container = document.getElementById('roomsList');
+      container.innerHTML = '';
+
+      state.rooms.forEach((room) => {
+        const btn = document.createElement('button');
+        btn.className = `room-pill ${room.id === state.activeRoomId ? 'active' : ''}`;
+        const count = state.roomCounts[room.id] || 0;
+        btn.innerHTML = `<span>${room.emoji} ${room.name}</span><span class="count">${count}</span>`;
+        btn.onclick = () => {
+          if (state.focusing) {
+            showAlert('Taymer ishlayotganda xonani almashtirib bo‘lmaydi.');
+            return;
+          }
+          haptic('light');
+          state.activeRoomId = room.id;
+          renderRooms();
+          renderRoomMembers();
+          sendPresence();
+        };
+        container.appendChild(btn);
+      });
+
+      const createBtn = document.createElement('button');
+      createBtn.className = 'room-pill create-btn';
+      createBtn.textContent = '+ Shaxsiy xona';
+      createBtn.onclick = () => {
+        if (state.focusing) {
+          showAlert('Taymer ishlayotganda yangi xona ochib bo‘lmaydi.');
+          return;
+        }
+        haptic('light');
+        document.getElementById('createRoomModal').classList.add('open');
+      };
+      container.appendChild(createBtn);
+
+      const activeRoom = state.rooms.find((r) => r.id === state.activeRoomId);
+      if (activeRoom) {
+        document.getElementById('activeRoomDesc').textContent = `${activeRoom.emoji} ${activeRoom.desc}`;
+        document.getElementById('inviteRoomBtn').style.display = activeRoom.isPrivate ? 'block' : 'none';
+      }
+    }
+
+    function renderRoomMembers() {
+      const members = state.roomsData[state.activeRoomId] || [];
+      document.getElementById('roomCountLabel').textContent = `${members.length} kishi`;
+      document.getElementById('teamBonusChip').style.display = members.length >= 2 ? 'block' : 'none';
+
+      const list = document.getElementById('roomMembersList');
+      if (!members.length) {
+        list.innerHTML = '<div class="user-row"><span class="user-meta">Hozircha bu xonada hech kim yo‘q. Birinchi bo‘ling!</span></div>';
+        return;
+      }
+
+      list.innerHTML = '';
+      members.forEach((m) => {
+        const isSelf = state.user && Number(m.telegram_id) === Number(state.user.telegram_id);
+        const badge = m.active_badge && m.active_badge !== 'none' ? ` ${m.active_badge}` : '';
+        const frameClass = m.active_frame && m.active_frame !== 'default' ? `frame-${m.active_frame}` : '';
+        const taskLine = m.study_task ? `📖 ${m.study_task}` : (m.focusing ? 'Fokusda' : 'Xonada');
+
+        let statusHtml = '<span class="idle-badge">Kutmoqda</span>';
+        if (m.focusing && m.endsAt) {
+          const leftMins = Math.max(1, Math.ceil((m.endsAt - Date.now()) / 60000));
+          statusHtml = `<span class="live-badge"><span class="live-dot"></span>${leftMins} daq</span>`;
+        }
+
+        const cheersHtml = !isSelf
+          ? `<button class="cheer-btn" data-uid="${m.telegram_id}" data-emoji="👏">👏</button>
+             <button class="cheer-btn" data-uid="${m.telegram_id}" data-emoji="🔥">🔥</button>`
+          : '';
+
+        const row = document.createElement('div');
+        row.className = 'user-row';
+        row.innerHTML = `
+          <div class="user-left">
+            <div class="avatar ${frameClass}">${(m.first_name || 'T')[0].toUpperCase()}</div>
+            <div style="min-width:0;">
+              <div class="user-name">${m.first_name}${badge}</div>
+              <div class="user-meta">${taskLine}</div>
+            </div>
+          </div>
+          <div class="member-right">
+            ${cheersHtml}
+            ${statusHtml}
+          </div>
+        `;
+        row.querySelectorAll('.cheer-btn').forEach((btn) => {
+          btn.onclick = () => sendCheer(btn.dataset.uid, btn.dataset.emoji);
+        });
+        list.appendChild(row);
+      });
+    }
+
+    function updateTimerUI(remainingSec, totalOverrideSec = null) {
+      const totalSec = totalOverrideSec || state.selectedMinutes * 60;
+      const mins = Math.floor(remainingSec / 60);
+      const secs = remainingSec % 60;
+      document.getElementById('timerDisplay').textContent =
+        `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+
+      const progress = 1 - remainingSec / totalSec;
+      const offset = CIRCUMFERENCE * (1 - progress);
+      document.getElementById('ringProgress').style.strokeDashoffset = state.focusing ? offset : 0;
+    }
+
+    function playChime() {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(587.33, ctx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(880, ctx.currentTime + 0.25);
+        gain.gain.setValueAtTime(0.15, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.8);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.8);
+      } catch (_) {}
+    }
+
+    function stopTimerLocally(statusText = 'Boshlashga tayyor') {
+      clearInterval(state.timerInterval);
+      state.focusing = false;
+      state.isBreakMode = false;
+      state.endsAt = null;
+      state.leftAppAt = null;
+      document.getElementById('ringProgress').classList.remove('break-mode');
+      const btn = document.getElementById('toggleTimerBtn');
+      btn.textContent = 'Fokusni boshlash';
+      btn.className = 'main-btn btn-start';
+      document.getElementById('timerStatus').textContent = statusText;
+      document.querySelectorAll('.preset-btn').forEach((b) => (b.disabled = false));
+      updateTimerUI(state.selectedMinutes * 60);
+      sendPresence();
+    }
+
+    async function completeSession() {
+      const wasBreak = state.isBreakMode;
+      stopTimerLocally(wasBreak ? 'Tanaffus tugadi!' : 'Sessiya yakunlandi!');
+      playChime();
+      haptic('medium');
+
+      if (wasBreak) {
+        document.getElementById('startBreakBtn').style.display = 'none';
+        showAlert('☕ Tanaffus tugadi! Yangi fokus sessiyasini boshlashingiz mumkin.');
+        return;
+      }
+
+      document.getElementById('startBreakBtn').style.display = 'block';
+      try {
+        const res = await api('/api/session/complete', 'POST', {
+          roomId: state.activeRoomId,
+          durationMinutes: state.selectedMinutes,
+          studyTask: state.studyTask,
+        });
+        state.user = res.user;
+        state.todayStats = res.todayStats;
+        state.weeklyStats = res.weeklyStats || state.weeklyStats;
+        renderUserHeader();
+        renderShop();
+        sendPresence();
+        const bonusNote = res.hasTeamBonus ? ' (+20% jamoaviy bonus!)' : '';
+        showAlert(`🎉 Barakalla! +${res.pointsEarned} ball qo‘shildi${bonusNote}`);
+      } catch (err) {
+        showAlert(err.message);
+      }
+    }
+
+    function startBreakTimer() {
+      if (state.focusing) return;
+      haptic('light');
+      document.getElementById('startBreakBtn').style.display = 'none';
+      state.focusing = true;
+      state.isBreakMode = true;
+      const breakSec = 5 * 60;
+      state.endsAt = Date.now() + breakSec * 1000;
+      document.getElementById('ringProgress').classList.add('break-mode');
+      const btn = document.getElementById('toggleTimerBtn');
+      btn.textContent = 'Tanaffusni tugatish';
+      btn.className = 'main-btn btn-stop';
+      document.getElementById('timerStatus').textContent = '☕ Dam olish vaqti...';
+      document.querySelectorAll('.preset-btn').forEach((b) => (b.disabled = true));
+      sendPresence();
+
+      state.timerInterval = setInterval(() => {
+        const left = Math.max(0, Math.ceil((state.endsAt - Date.now()) / 1000));
+        updateTimerUI(left, breakSec);
+        if (left <= 0) completeSession();
+      }, 500);
+    }
+
+    function toggleTimer() {
+      haptic('medium');
+      document.getElementById('startBreakBtn').style.display = 'none';
+      if (!state.focusing) {
+        state.focusing = true;
+        state.isBreakMode = false;
+        state.endsAt = Date.now() + state.selectedMinutes * 60 * 1000;
+        const btn = document.getElementById('toggleTimerBtn');
+        btn.textContent = 'To‘xtatish (ball berilmaydi)';
+        btn.className = 'main-btn btn-stop';
+        document.getElementById('timerStatus').textContent = 'Chalg‘imang, fokusdasiz...';
+        document.querySelectorAll('.preset-btn').forEach((b) => (b.disabled = true));
+        sendPresence();
+
+        state.timerInterval = setInterval(() => {
+          const left = Math.max(0, Math.ceil((state.endsAt - Date.now()) / 1000));
+          updateTimerUI(left);
+          if (left <= 0) completeSession();
+        }, 500);
+      } else {
+        stopTimerLocally('Boshlashga tayyor');
+      }
+    }
+
+    document.addEventListener('visibilitychange', () => {
+      if (!state.focusing || state.isBreakMode) return;
+      if (document.hidden) {
+        state.leftAppAt = Date.now();
+      } else if (state.leftAppAt) {
+        const awaySec = (Date.now() - state.leftAppAt) / 1000;
+        state.leftAppAt = null;
+        if (awaySec > 15) {
+          stopTimerLocally('Sessiya bekor qilindi');
+          showAlert('⚠️ Ilovadan 15 soniyadan ko‘p chiqib ketdingiz. Halol reyting uchun sessiya bekor qilindi!');
+        }
+      }
+    });
+
+    async function loadLeaderboard() {
+      const list = document.getElementById('leaderboardList');
+      list.innerHTML = '<div class="user-row"><span class="user-meta">Yuklanmoqda...</span></div>';
+      try {
+        const data = await api(`/api/leaderboard?period=${state.leaderboardPeriod}`);
+        if (!data.leaderboard.length) {
+          list.innerHTML = '<div class="user-row"><span class="user-meta">Hozircha natijalar yo‘q.</span></div>';
+          return;
+        }
+        list.innerHTML = '';
+        data.leaderboard.forEach((u, idx) => {
+          const rank = idx === 0 ? '🥇' : idx === 1 ? '🥈' : idx === 2 ? '🥉' : `${idx + 1}.`;
+          const topClass = idx === 0 ? 'top-1' : idx === 1 ? 'top-2' : idx === 2 ? 'top-3' : '';
+          const badge = u.active_badge && u.active_badge !== 'none' ? ` ${u.active_badge}` : '';
+          const frameClass = u.active_frame && u.active_frame !== 'default' ? `frame-${u.active_frame}` : '';
+          const row = document.createElement('div');
+          row.className = `user-row ${topClass}`;
+          row.innerHTML = `
+            <div class="user-left">
+              <strong style="width:26px;font-size:15px;">${rank}</strong>
+              <div class="avatar ${frameClass}">${(u.first_name || 'T')[0].toUpperCase()}</div>
+              <div class="user-name">${u.first_name}${badge}</div>
+            </div>
+            <div class="live-badge">${u.minutes} daq</div>
+          `;
+          list.appendChild(row);
+        });
+      } catch (err) {
+        list.innerHTML = `<div class="user-row"><span class="user-meta">${err.message}</span></div>`;
+      }
+    }
+
+    function renderShop() {
+      if (!state.user) return;
+      const grid = document.getElementById('shopGrid');
+      grid.innerHTML = '';
+
+      state.shopItems.forEach((item) => {
+        const unlocked = state.user.unlocked_items.includes(item.id);
+        const equipped =
+          (item.type === 'frame' && state.user.active_frame === item.key) ||
+          (item.type === 'badge' && state.user.active_badge === item.key);
+
+        const card = document.createElement('div');
+        card.className = 'shop-item';
+        card.innerHTML = `
+          <div class="shop-preview">${item.preview}</div>
+          <div class="shop-name">${item.name}</div>
+          <button class="shop-btn ${equipped ? 'equipped' : ''}">
+            ${equipped ? 'Tanlangan ✓' : unlocked ? 'Tanlash' : `🪙 ${item.price} ball`}
+          </button>
+        `;
+
+        card.querySelector('button').onclick = async () => {
+          if (equipped) return;
+          haptic('light');
+          try {
+            const res = unlocked
+              ? await api('/api/shop/equip', 'POST', { itemId: item.id })
+              : await api('/api/shop/buy', 'POST', { itemId: item.id });
+            state.user = res.user;
+            renderUserHeader();
+            renderShop();
+            sendPresence();
+          } catch (err) {
+            showAlert(err.message);
+          }
+        };
+        grid.appendChild(card);
+      });
+    }
+
+    function generateStoryCard() {
+      if (!state.user) return;
+      haptic('light');
+      const canvas = document.createElement('canvas');
+      canvas.width = 720;
+      canvas.height = 900;
+      const ctx = canvas.getContext('2d');
+
+      const grad = ctx.createLinearGradient(0, 0, 720, 900);
+      grad.addColorStop(0, '#070b18');
+      grad.addColorStop(1, '#1a244d');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, 720, 900);
+
+      ctx.fillStyle = 'rgba(56, 189, 248, 0.14)';
+      ctx.beginPath();
+      ctx.arc(140, 180, 190, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = 'rgba(251, 191, 36, 0.13)';
+      ctx.beginPath();
+      ctx.arc(580, 700, 210, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = '#38bdf8';
+      ctx.font = 'bold 30px sans-serif';
+      ctx.fillText('📚 BirgaO‘qi', 56, 86);
+
+      ctx.fillStyle = '#8f9dc4';
+      ctx.font = '22px sans-serif';
+      ctx.fillText(`@${state.botUsername}`, 56, 122);
+
+      const badge = state.user.active_badge !== 'none' ? ` ${state.user.active_badge}` : '';
+      ctx.fillStyle = '#f4f7ff';
+      ctx.font = 'bold 46px sans-serif';
+      ctx.fillText(`${state.user.first_name}${badge}`, 56, 232);
+
+      ctx.fillStyle = '#8f9dc4';
+      ctx.font = '24px sans-serif';
+      ctx.fillText('Bugungi fokus natijam', 56, 274);
+
+      ctx.fillStyle = '#fbbf24';
+      ctx.font = 'bold 124px sans-serif';
+      ctx.fillText(`${state.todayStats.minutes}`, 56, 434);
+
+      ctx.fillStyle = '#f4f7ff';
+      ctx.font = 'bold 34px sans-serif';
+      ctx.fillText('DAQIQA CHALG‘IMASDAN', 56, 488);
+
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.06)';
+      ctx.fillRect(56, 560, 290, 150);
+      ctx.fillRect(374, 560, 290, 150);
+
+      ctx.fillStyle = '#34d399';
+      ctx.font = 'bold 46px sans-serif';
+      ctx.fillText(`🔥 ${state.user.streak_days} kun`, 82, 635);
+      ctx.fillStyle = '#8f9dc4';
+      ctx.font = '22px sans-serif';
+      ctx.fillText('Streak', 82, 680);
+
+      ctx.fillStyle = '#38bdf8';
+      ctx.font = 'bold 46px sans-serif';
+      ctx.fillText(`${state.user.total_minutes} daq`, 400, 635);
+      ctx.fillStyle = '#8f9dc4';
+      ctx.font = '22px sans-serif';
+      ctx.fillText('Umumiy o‘qish', 400, 680);
+
+      ctx.fillStyle = '#8f9dc4';
+      ctx.font = '22px sans-serif';
+      ctx.fillText(`Sen ham birga o‘qi: t.me/${state.botUsername}`, 56, 825);
+
+      const dataUrl = canvas.toDataURL('image/png');
+      document.getElementById('storyPreviewImg').src = dataUrl;
+      document.getElementById('downloadStoryLink').href = dataUrl;
+      document.getElementById('storyModal').classList.add('open');
+    }
+
+    function showAlert(msg) {
+      if (tg?.showAlert) tg.showAlert(msg);
+      else alert(msg);
+    }
+
+    // Event Listeners
+    document.getElementById('studyTaskInput').addEventListener('input', (e) => {
+      state.studyTask = e.target.value;
+      sendPresence();
+    });
+
+    document.getElementById('addTodoBtn').onclick = () => {
+      const inp = document.getElementById('todoInput');
+      const val = inp.value.trim();
+      if (!val) return;
+      haptic('light');
+      state.todos.push({ text: val, done: false });
+      inp.value = '';
+      renderTodos();
+    };
+
+    document.getElementById('openGoalModal').onclick = () => {
+      haptic('light');
+      document.getElementById('goalModal').classList.add('open');
+    };
+    document.getElementById('closeGoalModal').onclick = () => {
+      document.getElementById('goalModal').classList.remove('open');
+    };
+    document.querySelectorAll('.goal-opt-btn').forEach((btn) => {
+      btn.onclick = async () => {
+        try {
+          const res = await api('/api/user/goal', 'POST', { minutes: Number(btn.dataset.goal) });
+          state.user = res.user;
+          renderUserHeader();
+          document.getElementById('goalModal').classList.remove('open');
+        } catch (err) {
+          showAlert(err.message);
+        }
+      };
+    });
+
+    document.querySelectorAll('.preset-btn').forEach((btn) => {
+      btn.onclick = () => {
+        if (state.focusing) return;
+        haptic('light');
+        document.querySelectorAll('.preset-btn').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        state.selectedMinutes = Number(btn.dataset.mins);
+        updateTimerUI(state.selectedMinutes * 60);
+      };
+    });
+
+    document.querySelectorAll('.ambient-btn').forEach((btn) => {
+      btn.onclick = () => setAmbientSound(btn.dataset.sound);
+    });
+
+    document.getElementById('toggleTimerBtn').onclick = toggleTimer;
+    document.getElementById('startBreakBtn').onclick = startBreakTimer;
+
+    document.querySelectorAll('.nav-btn').forEach((btn) => {
+      btn.onclick = () => {
+        haptic('light');
+        document.querySelectorAll('.nav-btn').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        document.querySelectorAll('.tab-panel').forEach((p) => p.classList.remove('active'));
+        document.getElementById(btn.dataset.tab).classList.add('active');
+        if (btn.dataset.tab === 'tab-leaderboard') loadLeaderboard();
+      };
+    });
+
+    document.querySelectorAll('.seg-btn').forEach((btn) => {
+      btn.onclick = () => {
+        haptic('light');
+        document.querySelectorAll('.seg-btn').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        state.leaderboardPeriod = btn.dataset.period;
+        loadLeaderboard();
+      };
+    });
+
+    document.getElementById('cancelRoomModal').onclick = () => {
+      document.getElementById('createRoomModal').classList.remove('open');
+    };
+
+    document.getElementById('confirmCreateRoom').onclick = async () => {
+      const name = document.getElementById('newRoomNameInput').value.trim();
+      if (!name) return showAlert('Xona nomini kiriting');
+      try {
+        const res = await api('/api/rooms/create', 'POST', { name });
+        state.rooms.push(res.room);
+        state.activeRoomId = res.room.id;
+        document.getElementById('newRoomNameInput').value = '';
+        document.getElementById('createRoomModal').classList.remove('open');
+        renderRooms();
+        renderRoomMembers();
+        sendPresence();
+
+        const shareUrl = `https://t.me/share/url?url=${encodeURIComponent(res.inviteUrl)}&text=${encodeURIComponent(`📚 "${res.room.name}" xonasida birga dars qilaylik! (+20% jamoaviy bonus)`)}`;
+        if (tg?.openTelegramLink) tg.openTelegramLink(shareUrl);
+        else showAlert(`Xona yaratildi! Havola: ${res.inviteUrl}`);
+      } catch (err) {
+        showAlert(err.message);
+      }
+    };
+
+    document.getElementById('inviteRoomBtn').onclick = () => {
+      const activeRoom = state.rooms.find((r) => r.id === state.activeRoomId);
+      if (!activeRoom) return;
+      const inviteUrl = `https://t.me/${state.botUsername}?startapp=${activeRoom.id}`;
+      const shareUrl = `https://t.me/share/url?url=${encodeURIComponent(inviteUrl)}&text=${encodeURIComponent(`📚 "${activeRoom.name}" xonasida birga dars qilaylik!`)}`;
+      if (tg?.openTelegramLink) tg.openTelegramLink(shareUrl);
+      else window.open(shareUrl, '_blank');
+    };
+
+    document.getElementById('shareStatsBtn').onclick = () => {
+      const shareText =
+        `📚 Bugun BirgaO‘qi da ${state.todayStats.minutes} daqiqa chalg‘imasdan o‘qidim! ` +
+        `🔥 Streak: ${state.user?.streak_days || 0} kun.\nSen ham qo‘shil:`;
+      const shareUrl = `https://t.me/share/url?url=${encodeURIComponent(`https://t.me/${state.botUsername}`)}&text=${encodeURIComponent(shareText)}`;
+      if (tg?.openTelegramLink) tg.openTelegramLink(shareUrl);
+      else window.open(shareUrl, '_blank');
+    };
+
+    document.getElementById('storyCardBtn').onclick = generateStoryCard;
+    document.getElementById('closeStoryModal').onclick = () => {
+      document.getElementById('storyModal').classList.remove('open');
+    };
+
+    document.getElementById('reminderToggle').addEventListener('change', async (e) => {
+      try {
+        const res = await api('/api/user/reminders', 'POST', { enabled: e.target.checked });
+        state.user = res.user;
+      } catch (err) {
+        showAlert(err.message);
+      }
+    });
+
+    (async () => {
+      try {
+        const qs = startParam ? `?startRoom=${encodeURIComponent(startParam)}` : '';
+        const data = await api(`/api/bootstrap${qs}`);
+        state.user = data.user;
+        state.todayStats = data.todayStats;
+        state.weeklyStats = data.weeklyStats || [];
+        state.rooms = data.rooms;
+        if (data.joinedPrivateRoom) {
+          state.rooms.push(data.joinedPrivateRoom);
+          state.activeRoomId = data.joinedPrivateRoom.id;
+        }
+        state.shopItems = data.shopItems;
+        state.botUsername = data.botUsername;
+
+        renderUserHeader();
+        renderRooms();
+        renderShop();
+        renderTodos();
+        updateTimerUI(state.selectedMinutes * 60);
+        connectWS();
+      } catch (err) {
+        showAlert(err.message);
+      }
+    })();
+  </script>
+</body>
+</html>
